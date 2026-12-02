@@ -1,0 +1,224 @@
+{
+  "status": "provisional inventory; exact market top-30 membership and order remain unverified",
+  "references": [
+    "https://www.questmobile.com.cn/research/report/2117514373593399298/",
+    "https://www.questmobile.com.cn/research/report/2123260609990590465/",
+    "https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket"
+  ],
+  "apps": [
+    {
+      "name": "微信",
+      "hosts": [
+        "weixin.qq.com",
+        "servicewechat.com",
+        "mmsns.qpic.cn"
+      ]
+    },
+    {
+      "name": "抖音",
+      "hosts": [
+        "douyin.com",
+        "douyinpic.com",
+        "douyinvod.com"
+      ]
+    },
+    {
+      "name": "淘宝",
+      "hosts": [
+        "taobao.com",
+        "alicdn.com"
+      ]
+    },
+    {
+      "name": "支付宝",
+      "hosts": [
+        "alipay.com",
+        "alipayobjects.com"
+      ]
+    },
+    {
+      "name": "拼多多",
+      "hosts": [
+        "pinduoduo.com",
+        "yangkeduo.com",
+        "pddpic.com"
+      ]
+    },
+    {
+      "name": "QQ",
+      "hosts": [
+        "qq.com",
+        "gtimg.com"
+      ]
+    },
+    {
+      "name": "百度",
+      "hosts": [
+        "baidu.com",
+        "bdstatic.com"
+      ]
+    },
+    {
+      "name": "京东",
+      "hosts": [
+        "jd.com",
+        "360buyimg.com",
+        "jdpay.com"
+      ]
+    },
+    {
+      "name": "高德地图",
+      "hosts": [
+        "amap.com",
+        "autonavi.com"
+      ]
+    },
+    {
+      "name": "快手",
+      "hosts": [
+        "kuaishou.com",
+        "gifshow.com",
+        "ksapisrv.com",
+        "kwaicdn.com"
+      ]
+    },
+    {
+      "name": "今日头条",
+      "hosts": [
+        "toutiao.com",
+        "pstatp.com"
+      ]
+    },
+    {
+      "name": "小红书",
+      "hosts": [
+        "xiaohongshu.com",
+        "xhscdn.com"
+      ]
+    },
+    {
+      "name": "美团",
+      "hosts": [
+        "meituan.com",
+        "meituan.net",
+        "sankuai.com"
+      ]
+    },
+    {
+      "name": "腾讯视频",
+      "hosts": [
+        "v.qq.com",
+        "video.qq.com"
+      ]
+    },
+    {
+      "name": "爱奇艺",
+      "hosts": [
+        "iqiyi.com",
+        "qiyipic.com"
+      ]
+    },
+    {
+      "name": "微博",
+      "hosts": [
+        "weibo.com",
+        "sinaimg.com"
+      ]
+    },
+    {
+      "name": "哔哩哔哩",
+      "hosts": [
+        "bilibili.com",
+        "acgvideo.com",
+        "hdslb.com"
+      ]
+    },
+    {
+      "name": "网易云音乐",
+      "hosts": [
+        "music.163.com",
+        "music.126.net"
+      ]
+    },
+    {
+      "name": "QQ音乐",
+      "hosts": [
+        "y.qq.com"
+      ]
+    },
+    {
+      "name": "酷狗音乐",
+      "hosts": [
+        "kugou.com"
+      ]
+    },
+    {
+      "name": "百度地图",
+      "hosts": [
+        "map.baidu.com"
+      ]
+    },
+    {
+      "name": "闲鱼",
+      "hosts": [
+        "goofish.com"
+      ]
+    },
+    {
+      "name": "钉钉",
+      "hosts": [
+        "dingtalk.com",
+        "dingtalkapps.com"
+      ]
+    },
+    {
+      "name": "飞书",
+      "hosts": [
+        "feishu.cn",
+        "feishucdn.com"
+      ]
+    },
+    {
+      "name": "WPS",
+      "hosts": [
+        "wps.cn",
+        "wpscdn.cn",
+        "kdocs.cn"
+      ]
+    },
+    {
+      "name": "豆包",
+      "hosts": [
+        "doubao.com",
+        "byteimg.com"
+      ]
+    },
+    {
+      "name": "DeepSeek",
+      "hosts": [
+        "deepseek.com"
+      ]
+    },
+    {
+      "name": "携程",
+      "hosts": [
+        "ctrip.com"
+      ]
+    },
+    {
+      "name": "滴滴",
+      "hosts": [
+        "xiaojukeji.com",
+        "udache.com",
+        "didistatic.com"
+      ]
+    },
+    {
+      "name": "大众点评",
+      "hosts": [
+        "dianping.com",
+        "dpfile.com"
+      ]
+    }
+  ]
+}

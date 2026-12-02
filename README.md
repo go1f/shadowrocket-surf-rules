@@ -58,3 +58,5 @@ App Store、Apple Music、iCloud、TestFlight、DeepSeek 网页和 API、迅雷�
 运行 `python3 scripts/build.py` 后，执行 `python3 scripts/audit_coverage.py`，可检查 `tests/chinaz-coverage.json` 中 250 个网站位置的域名策略。语料来自[站长之家综合榜单](https://top.chinaz.com/all/)，于 2026-12-02 采集，包含子域名和国际服务，共 234 个不同主机名。各页面可能有不同的更新时间；该语料用于覆盖检查，流量排名与实际访问性能仍需独立验证。输出保存在 `.private/performance/website-coverage.json`。
 
 本机日志可从 Finder 前往 `~/Library/Group Containers/group.com.liguangming.Shadowrocket/Library/Caches/Logs`，复制整个目录到项目 `.private/Logs`，保留 SQLite 的 `.db-wal` 与 `.db-shm` 文件。执行 `python3 scripts/analyze_logs.py` 会通过 SQLite backup 生成一致性快照，再分析过去 24 小时的去重记录。采集时若 Shadowrocket 正在写入数据库，复制得到的多文件集合可能发生变化，应核对最新时间，必要时重新采集。原始日志与分析报告仅保存在 Git 忽略的本机目录。
+
+`tests/app-services.json` 是暂定的 30 个主流应用业务域名检查清单，`audit_coverage.py` 同时输出 `.private/performance/app-coverage.json`。清单尚未核验为同一统计月份的市场前 30 名；域名命中直连仅证明规则覆盖，应用登录、支付、媒体播放和网络性能需要结合设备日志验证。拼多多、钉钉、快手域名分类参考 blackmatrix7 的相应应用规则，WPS 域名参考其官方帮助文档。

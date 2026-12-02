@@ -37,6 +37,19 @@ def main():
     for host, policy in sorted({(row['domain'], row['policy']) for row in rows if row['policy'] != 'DIRECT'}):
         print(host, policy)
     print(f'Local report: {output}')
+    inventory = json.loads((ROOT / 'tests/app-services.json').read_text())
+    app_rows = [
+        {'name': app['name'], 'hosts': [
+            {'host': host, 'policy': domain_policy(host, rules)} for host in app['hosts']
+        ]} for app in inventory['apps']
+    ]
+    app_output = output.with_name('app-coverage.json')
+    app_output.write_text(json.dumps({
+        'status': inventory['status'], 'references': inventory['references'], 'apps': app_rows,
+    }, ensure_ascii=False, indent=2) + '\n')
+    missing = [(app['name'], host['host']) for app in app_rows for host in app['hosts']
+               if host['policy'] != 'DIRECT']
+    print(f'Provisional app inventory: {len(app_rows)} apps; unresolved hosts: {missing}')
 
 
 if __name__ == '__main__':

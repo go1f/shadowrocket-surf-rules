@@ -195,6 +195,18 @@ DOMAIN-SUFFIX,xiaopeng.com,DIRECT
 DOMAIN-WILDCARD,*.xiaopeng.*,DIRECT
 DOMAIN-SUFFIX,58.com,DIRECT
 
+# 拼多多商品素材、钉钉业务与快手接口和媒体 CDN
+DOMAIN-SUFFIX,pinduoduo.com,DIRECT
+DOMAIN-SUFFIX,yangkeduo.com,DIRECT
+DOMAIN-SUFFIX,pddpic.com,DIRECT
+DOMAIN-SUFFIX,dingtalk.com,DIRECT
+DOMAIN-SUFFIX,dingtalk.net,DIRECT
+DOMAIN-SUFFIX,dingtalkapps.com,DIRECT
+DOMAIN-SUFFIX,gifshow.com,DIRECT
+DOMAIN-SUFFIX,ksapisrv.com,DIRECT
+DOMAIN-SUFFIX,kwaicdn.com,DIRECT
+DOMAIN-SUFFIX,kwaicdnx.com,DIRECT
+
 # 站长之家综合榜单覆盖补充（tests/chinaz-coverage.json，2026-12-02 快照）
 DOMAIN-SUFFIX,so.com,DIRECT
 DOMAIN-SUFFIX,sogou.com,DIRECT
