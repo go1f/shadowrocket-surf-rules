@@ -13,11 +13,8 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-DNS = [
-    ('https', '120.53.53.53'), ('https', '223.6.6.6'), ('https', '1.12.12.12'),
-    ('tls', '223.6.6.6'), ('tls', '120.53.53.53'),
-    ('tls', '1.1.1.1'), ('tls', '9.9.9.9'),
-]
+DNS = [('https', '120.53.53.53'), ('tls', '223.6.6.6')]
+
 WEB = ['https://www.apple.com/', 'https://www.google.com/generate_204', 'https://chatgpt.com/']
 
 

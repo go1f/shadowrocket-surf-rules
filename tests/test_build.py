@@ -87,12 +87,9 @@ class BuildTests(unittest.TestCase):
         primary = settings["dns-server"].split(",")
         fallback = settings["fallback-dns-server"].split(",")
         self.assertEqual(set(primary), {
-            "https://120.53.53.53/dns-query", "https://223.6.6.6/dns-query",
+            "https://120.53.53.53/dns-query", "tls://223.6.6.6",
         })
-        self.assertEqual(set(fallback), {
-            "https://1.12.12.12/dns-query", "tls://223.6.6.6", "tls://120.53.53.53",
-            "tls://1.1.1.1#proxy", "tls://9.9.9.9#proxy",
-        })
+        self.assertEqual(set(fallback), set(primary))
         self.assertEqual(settings["tun-excluded-routes"].split(","), ["224.0.0.251/32", "ff02::fb/128"])
         for server in primary + fallback:
             with self.subTest(server=server):
