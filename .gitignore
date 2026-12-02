@@ -1,4 +1,6 @@
 /.private/
+/tests/*.db
+/tests/*.db-*
 /dist/
 __pycache__/
 *.py[cod]

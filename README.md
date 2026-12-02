@@ -1,6 +1,6 @@
 # Shadowrocket Surf Rules
 
-适用于 iOS Shadowrocket 的轻量配置。主解析使用阿里公共 DNS 和腾讯 DNSPod 的 DoH，备用使用 Cloudflare 和 Google 的 DoH 以及阿里 IP 直连 DoT。主配置包含 25 条广告域名规则，另有哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐、高德地图开屏增强。
+适用于 iOS Shadowrocket 的轻量配置。主解析使用腾讯 DNSPod 和阿里两家 DoH，备用使用腾讯另一 DoH 地址，以及阿里、腾讯、Cloudflare、Quad9 的 DoT。主配置包含 25 条广告域名规则，另有哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐、高德地图开屏增强。
 
 ## 导入和选节点
 
