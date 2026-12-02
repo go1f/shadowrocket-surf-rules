@@ -91,7 +91,7 @@ class BuildTests(unittest.TestCase):
         })
         self.assertEqual(set(fallback), {
             "https://1.12.12.12/dns-query", "tls://223.6.6.6", "tls://120.53.53.53",
-            "tls://1.1.1.1", "tls://9.9.9.9",
+            "tls://1.1.1.1#proxy", "tls://9.9.9.9#proxy",
         })
         self.assertEqual(settings["tun-excluded-routes"].split(","), ["224.0.0.251/32", "ff02::fb/128"])
         for server in primary + fallback:
@@ -99,7 +99,8 @@ class BuildTests(unittest.TestCase):
                 endpoint = urlsplit(server)
                 self.assertIn(endpoint.scheme, {"https", "tls"})
                 address = ip_address(endpoint.hostname)
-                self.assertIn(f"IP-CIDR,{address}/32,DIRECT,no-resolve\n", template)
+                policy = "PROXY" if endpoint.fragment == "proxy" else "DIRECT"
+                self.assertIn(f"IP-CIDR,{address}/32,{policy},no-resolve\n", template)
 
     def test_wechat_media_routes_precede_ads_and_proxy_fallback(self):
         with TemporaryDirectory() as directory:
