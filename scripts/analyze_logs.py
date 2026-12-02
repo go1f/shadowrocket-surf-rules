@@ -85,6 +85,7 @@ def summarize(paths, since):
 def snapshot_copied_logs():
     """Include WAL records from the directory copied with Finder."""
     source_directory = ROOT / '.private' / 'Logs'
+    errors = []
     for path in source_directory.glob('*.db'):
         temporary_path = None
         try:
@@ -97,9 +98,12 @@ def snapshot_copied_logs():
                     source.backup(destination)
                 temporary_path.chmod(0o600)
                 temporary_path.replace(ROOT / '.private' / path.name)
+        except (OSError, sqlite3.Error):
+            errors.append({'name': path.name, 'error': 'Unable to snapshot copied database'})
         finally:
             if temporary_path is not None:
                 temporary_path.unlink(missing_ok=True)
+    return errors
 
 
 def main():
@@ -107,12 +111,14 @@ def main():
     parser.add_argument('--since', help='Local ISO date/time, defaults to last 24 hours')
     args = parser.parse_args()
     since = datetime.fromisoformat(args.since) if args.since else datetime.now() - timedelta(days=1)
-    snapshot_copied_logs()
+    snapshot_errors = snapshot_copied_logs()
     paths = []
     for directory in (ROOT / 'tests', ROOT / '.private', Path.home() / 'Downloads'):
         for pattern in ('proxy-*.db', 'dns-*.db'):
             paths.extend(directory.glob(pattern))
     result = summarize(paths, since)
+    result['copied_logs_directory_present'] = (ROOT / '.private' / 'Logs').is_dir()
+    result['snapshot_errors'] = snapshot_errors
     directory = ROOT / '.private' / 'performance'
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     output = directory / 'latest-log-summary.json'
@@ -129,6 +135,8 @@ def main():
     print(f'Archived report: {archive}')
     print(f'Local report: {output}')
     print(f'Unreadable exports: {len(result["errors"])}')
+    print(f'Copied logs directory present: {result["copied_logs_directory_present"]}')
+    print(f'Snapshot failures: {len(snapshot_errors)}')
 
 
 if __name__ == '__main__':
