@@ -70,6 +70,9 @@ def summarize(paths, since):
         'generated_at': datetime.now().astimezone().isoformat(),
         'since_local': since.isoformat(),
         'latest_record_local': latest.isoformat() if latest else None,
+        'latest_record_age_seconds': round(
+            (datetime.now().astimezone() - latest.astimezone()).total_seconds()
+        ) if latest else None,
         'unique_records': count,
         'files': files,
         'errors': errors,
@@ -113,12 +116,17 @@ def main():
     directory = ROOT / '.private' / 'performance'
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     output = directory / 'latest-log-summary.json'
+    archive = directory / f'log-summary-{datetime.now().strftime("%Y%m%d-%H%M%S-%f")}.json'
+    archive.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    archive.chmod(0o600)
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     temporary.chmod(0o600)
     temporary.replace(output)
     print(f'{result["unique_records"]} unique records since {since.isoformat()}')
     print(f'Latest record: {result["latest_record_local"]}')
+    print(f'Latest record age in seconds: {result["latest_record_age_seconds"]}')
+    print(f'Archived report: {archive}')
     print(f'Local report: {output}')
     print(f'Unreadable exports: {len(result["errors"])}')
 

@@ -50,6 +50,25 @@ def main():
     missing = [(app['name'], host['host']) for app in app_rows for host in app['hosts']
                if host['policy'] != 'DIRECT']
     print(f'Provisional app inventory: {len(app_rows)} apps; unresolved hosts: {missing}')
+    log_path = output.with_name('latest-log-summary.json')
+    if log_path.exists():
+        logs = json.loads(log_path.read_text())
+        comparisons = [
+            {'host': host, 'historical_proxy_requests': count,
+             'current_config_policy': domain_policy(host, rules)}
+            for host, count in logs['proxy_hosts']
+        ]
+        comparison_path = output.with_name('log-routing-audit.json')
+        comparison_path.write_text(json.dumps({
+            'log_generated_at': logs['generated_at'],
+            'latest_log_record': logs['latest_record_local'],
+            'scope': 'Domain-rule prediction against the built config. IP/ASN/GeoIP, modules and active device state are not evaluated. DIRECT here does not prove runtime performance.',
+            'hosts': comparisons,
+        }, ensure_ascii=False, indent=2) + '\n')
+        comparison_path.chmod(0o600)
+        corrected = sum(row['current_config_policy'] == 'DIRECT' for row in comparisons)
+        print(f'Historically proxied hosts now matching DIRECT: {corrected}/{len(comparisons)}')
+        print(f'Log routing comparison: {comparison_path}')
 
 
 if __name__ == '__main__':
