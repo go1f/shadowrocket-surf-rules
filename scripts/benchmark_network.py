@@ -83,6 +83,31 @@ def web_queries(url):
     return {'url': url, 'samples': samples, 'process_exit': process.returncode}
 
 
+def persistent_dot(address):
+    samples = []
+    error = None
+    try:
+        with socket.create_connection((address, 853), timeout=5) as raw:
+            with ssl.create_default_context().wrap_socket(raw, server_hostname=address) as sock:
+                for identifier in range(1, 7):
+                    host = ('www.baidu.com', 'www.google.com')[identifier % 2]
+                    packet = struct.pack('!6H', identifier, 256, 1, 0, 0, 0)
+                    packet += b''.join(bytes([len(label)]) + label.encode() for label in host.split('.'))
+                    packet += b'\0' + struct.pack('!HH', 1, 1)
+                    start = time.monotonic()
+                    sock.sendall(struct.pack('!H', len(packet)) + packet)
+                    response = receive(sock, struct.unpack('!H', receive(sock, 2))[0])
+                    valid = (len(response) >= 12 and response[:2] == packet[:2]
+                             and bool(response[2] & 128) and response[3] & 15 == 0
+                             and int.from_bytes(response[6:8], 'big') > 0)
+                    samples.append({'query': host, 'ok': bool(valid),
+                                    'ms': round((time.monotonic() - start) * 1000, 2)})
+    except (OSError, EOFError) as exc:
+        error = type(exc).__name__
+    return {'endpoint': f'tls://{address}', 'expected_queries': 6,
+            'samples': samples, 'session_error': error}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--rounds', type=int, default=3, choices=range(1, 11))
@@ -91,14 +116,16 @@ def main():
              for host in ('www.baidu.com', 'www.google.com') for scheme, ip in DNS]
     with ThreadPoolExecutor(max_workers=7) as pool:
         dns = list(pool.map(dns_query, items))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        persistent_dns = list(pool.map(persistent_dot, [ip for scheme, ip in DNS if scheme == 'tls']))
     with ThreadPoolExecutor(max_workers=3) as pool:
         web = list(pool.map(web_queries, WEB))
     now = datetime.now().astimezone()
     report = {
         'created': now.isoformat(),
         'path': 'Current OS routes, including any VPN. --noproxy bypasses curl proxy settings only.',
-        'limitations': 'DNS uses fresh TLS connections. Web performs three serial requests and may reuse connections. Web HTTP status is recorded separately from transport success.',
-        'dns': dns, 'web': web,
+        'limitations': 'dns measures fresh TLS connections; persistent_dns measures serial DoT queries after a verified handshake, excluding handshake time. Rapid cold connections may affect results. Web performs three serial requests and may reuse connections. Web HTTP status is recorded separately from transport success.',
+        'dns': dns, 'persistent_dns': persistent_dns, 'web': web,
     }
     output = ROOT / '.private/performance'
     output.mkdir(parents=True, exist_ok=True)
@@ -110,6 +137,9 @@ def main():
         print(f'{scheme}://{address}: {sum(row["ok"] for row in rows)}/{len(rows)} successful')
     for row in web:
         print(row['url'], [(item['http_code'], item['time_total']) for item in row['samples']])
+    for row in persistent_dns:
+        print(row['endpoint'], 'persistent queries', sum(item['ok'] for item in row['samples']),
+              '/', row['expected_queries'], 'session error', row['session_error'])
     print(f'Local report: {path}')
 
 
