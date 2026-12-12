@@ -84,11 +84,14 @@
 ## 每日检查
 
 ```sh
+python3 scripts/sync_logs.py              # 从本机 Shadowrocket 容器拉最新的日志快照
 python3 scripts/build.py
-python3 scripts/daily_check.py            # 读 .private 下的设备日志和上游规则集
+python3 scripts/daily_check.py            # 自动先拉日志，再对照规则、GFW 清单和上游清单
 python3 scripts/audit_coverage.py         # 国内榜单语料是否被误代理
 python3 -m unittest discover -s tests -v
 ```
+
+`sync_logs.py` 直接读 macOS 上的 `~/Library/Group Containers/group.com.liguangming.Shadowrocket/Library/Caches/Logs`。最新记录在 `-wal` 文件里，所以它用 SQLite 的 backup API 做一致性快照，一边写一边读也不会拿到半个事务；快照写成 rollback-journal 模式，之后可以用 `?mode=ro` 直接打开。同时它读取应用偏好，报告当前生效的配置、路由模式、节点、配置的编译时间，以及「设备是否已经用上最新的规则」——比较的是 `rules/` 和 `config/` 的修改时间，不是每次重新生成的 `dist/`。
 
 `daily_check.py` 输出四件事：历史代理主机里哪些现在落到默认直连、哪些主机落到默认直连且近期有连接（名单候选）、哪些主机被 GFW 清单收录但当前直连（会打不开）、上游规则集里有而本项目没有的域名。报告写入 `.private/performance/daily-report-*.json`，只在本机保留。
 
@@ -96,6 +99,8 @@ python3 -m unittest discover -s tests -v
 
 运行 `python3 scripts/audit_coverage.py`，可检查 `tests/chinaz-coverage.json` 中 250 个网站位置的域名策略，确认它们没有被代理名单误伤。语料来自[站长之家综合榜单](https://top.chinaz.com/all/)，于 2026-12-02 采集，包含子域名和国际服务，共 234 个不同主机名。输出保存在 `.private/performance/website-coverage.json`。
 
-本机日志可从 Finder 前往 `~/Library/Group Containers/group.com.liguangming.Shadowrocket/Library/Caches/Logs`，复制整个目录到项目 `.private/Logs`，保留 SQLite 的 `.db-wal` 与 `.db-shm` 文件。执行 `python3 scripts/analyze_logs.py` 会通过 SQLite backup 生成一致性快照，再分析过去 24 小时的去重记录。采集时若 Shadowrocket 正在写入数据库，复制得到的多文件集合可能发生变化，应核对最新时间，必要时重新采集。原始日志与分析报告仅保存在 Git 忽略的本机目录。
+本机日志不再需要手动复制：`python3 scripts/sync_logs.py` 会从上面的路径自动拉取并做一致性快照，存进 `.private/Logs`。早先手动复制得到的 `.db` 不含 `-wal` 里的最新记录，现在的快照把 `-wal` 一起合并进 `.db`，所以 `.private/Logs` 里只有 `.db` 文件。
+
+iPhone 上的日志仍然无法从 Mac 直接读取：需要在 Finder 里从设备导出后放进 `.private/Logs`，文件名保持不变即可被同一套分析脚本读到。原始日志与分析报告仅保存在 Git 忽略的本机目录。
 
 `tests/app-services.json` 是暂定的 30 个主流应用业务域名检查清单，`audit_coverage.py` 同时输出 `.private/performance/app-coverage.json`。拼多多、钉钉、快手域名分类参考 blackmatrix7 的相应应用规则，WPS 域名参考其官方帮助文档。

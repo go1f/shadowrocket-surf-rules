@@ -87,6 +87,12 @@ Shadowrocket 的 `PROXY` 使用首页当前节点。使用者在自己的服务�
 
 仓库、构建和发布全程只读公开素材。个人订阅 URL、账户密钥、真实节点出口验证记录和未脱敏流量日志仅留在设备端，GitHub Actions 也无需持有节点订阅。使用虚构样本测试国家/地区标签、歧义命名和节点删除场景。若最终选择私有仓库，另行验证客户端可直接读取的 HTTPS 发布端点，避免把 GitHub 凭据放进订阅 URL。
 
+## 本机（macOS）日志与设备状态
+
+同一份配置在 iPhone 和 Mac 上通用。Mac 上的 Shadowrocket 运行在沙盒里，日志、编译后的规则和偏好都在 `~/Library/Group Containers/group.com.liguangming.Shadowrocket`，最新记录仍在 `-wal` 文件里。`scripts/sync_logs.py` 用 SQLite backup API 做一致性快照，避免一边写一边拷拿到半个事务；快照转成 rollback-journal 模式，之后可以直接以只读方式打开。`device_state()` 读取应用偏好，报告当前生效的配置、全局路由模式、所选节点和配置编译时间；`config_is_current` 比较 `rules/`、`config/` 的修改时间与编译时间，判断设备是否还停在旧规则上（比较源文件而不是 `dist/`，否则每次重新构建都会误报）。
+
+2026-12-12 实测：配置地址指向 `release` 分支，设备在 13:37:54 → 13:37:55 之间把 `FINAL,PROXY` 换成 `FINAL,DIRECT`，切换后 ChatGPT、Google 仍走代理，`api.deepseek.com`、`mmstat`、微信业务域名落到直连，没有出现被墙域名落空的情况。客户端是否会自动刷新配置取决于版本和设置，所以每日检查把「设备是否落后」作为一项显式状态输出，而不是假设它会自动更新。
+
 ## 实现顺序与验收
 
 | 阶段 | 交付与验收 |

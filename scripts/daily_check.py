@@ -29,6 +29,7 @@ NOISE = re.compile(
 sys.path.insert(0, str(ROOT))
 
 from scripts.router import load, match, policy_for  # noqa: E402
+from scripts.sync_logs import device_state, sync  # noqa: E402
 
 
 def log_paths(directories):
@@ -40,11 +41,17 @@ def log_paths(directories):
 
 
 def read_logs(paths, since):
-    proxy, dns = [], []
+    """Read logs, ignoring the same record seen through several copies."""
+    proxy, dns = set(), set()
     errors = []
     for path in paths:
         try:
-            with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as connection:
+            uri = path.resolve().as_uri() + "?mode=ro"
+            try:
+                connection = sqlite3.connect(uri, uri=True)
+            except sqlite3.Error:
+                connection = sqlite3.connect(uri + "&immutable=1", uri=True)
+            with connection:
                 columns = {row[1] for row in connection.execute("PRAGMA table_info(logging)")}
                 if {"host", "server", "elapsed", "created"} <= columns:
                     for host, result, server, elapsed, created in connection.execute(
@@ -52,7 +59,7 @@ def read_logs(paths, since):
                     ):
                         stamp = datetime.fromisoformat(str(created))
                         if stamp >= since:
-                            dns.append((str(host).lower(), str(server), float(elapsed or 0), stamp))
+                            dns.add((str(host).lower(), str(server), float(elapsed or 0), stamp))
                 elif {"url", "result", "created"} <= columns:
                     for url, result, created in connection.execute(
                         "SELECT url,result,created FROM logging"
@@ -62,10 +69,10 @@ def read_logs(paths, since):
                             continue
                         host = _host(url)
                         if host:
-                            proxy.append((host, str(result), stamp))
+                            proxy.add((host, str(result), stamp))
         except (OSError, sqlite3.Error, ValueError, TypeError):
             errors.append(path.name)
-    return proxy, dns, errors
+    return sorted(proxy, key=lambda row: row[2]), sorted(dns, key=lambda row: row[3]), errors
 
 
 def _host(url):
@@ -187,6 +194,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", help="Local ISO date/time, defaults to the last 24 hours")
     parser.add_argument("--offline", action="store_true", help="Skip upstream downloads")
+    parser.add_argument("--no-sync", action="store_true", help="Do not pull new logs from the local device")
     parser.add_argument("--top", type=int, default=25, help="How many hosts to list per section")
     args = parser.parse_args()
 
@@ -198,6 +206,10 @@ def main():
     config_text = config_path.read_text(encoding="utf-8")
     rules = load(config_text)
 
+    pulled = None if args.no_sync else sync()
+    if pulled:
+        for row in pulled["failed"]:
+            print(f"log sync failed for {row['name']}: {row['error']}", file=sys.stderr)
     directories = [ROOT / "tests", ROOT / ".private", Path.home() / "Downloads"]
     proxy, dns, errors = read_logs(log_paths(directories), since)
     latest = max((stamp for _, _, stamp in proxy), default=None)
@@ -305,7 +317,16 @@ def main():
             "over_1000_ms": sum(value > 1000 for value in samples),
         }
 
+    device = device_state()
+    if pulled is not None:
+        device["logs_synced"] = len(pulled["synced"])
+        device["logs_source"] = pulled["source"]
+
     actions = []
+    if device.get("config_is_current") is False:
+        actions.append(
+            "设备还在旧配置：打开 Shadowrocket 更新 go1f-surf 配置后重新连接"
+        )
     if latest is None:
         actions.append("没有新日志：从手机复制 Logs 目录到 .private/Logs 后再跑一次")
     elif (now - latest).total_seconds() > 36 * 3600:
@@ -363,6 +384,7 @@ def main():
             "age_days": blocklist_age,
             "gaps": gaps[: args.top * 2],
         },
+        "device": device,
         "dns": dns_summary,
         "actions": actions,
     }
@@ -376,6 +398,8 @@ def main():
     latest_path = output_dir / "daily-report-latest.json"
     latest_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    if pulled is not None:
+        print(f"pulled {len(pulled['synced'])} log database(s) from {pulled['device']}")
     print(f"config: {report['config']['bytes']} bytes, {proxy_rules} proxy rules, FINAL {rules[-1][2]}")
     print(f"logs: {len(proxy)} connections / {len(dns)} DNS records since {since.isoformat()}")
     print(f"fallthrough hosts: {len(fallthrough)} | proxied hosts: {len(proxied)} | "
