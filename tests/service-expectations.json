@@ -28,6 +28,10 @@
       "en.wikipedia.org", "upload.wikimedia.org", "www.reddit.com",
       "discord.com", "cdn.discordapp.com", "medium.com", "www.notion.so"
     ],
+    "短视频与游戏平台": [
+      "www.tiktok.com", "api.tiktokv.com", "p16-sign-va.tiktokcdn.com",
+      "steamcommunity.com"
+    ],
     "影音": [
       "www.twitch.tv", "www.netflix.com", "open.spotify.com", "i.scdn.co"
     ],
@@ -74,6 +78,18 @@
     "遥测与广告统计": [
       "log.mmstat.com", "lf3-short.ibytedapm.com", "us.i.posthog.com",
       "o33249.ingest.us.sentry.io", "static.cloudflareinsights.com"
+    ],
+    "香港本地服务（必须直连，依赖香港出口 IP）": [
+      "www.hsbc.com.hk", "www.hsbc.com", "www.zabank.com.hk", "www.za.group",
+      "www.octopus.com.hk", "www.octopuscards.com", "www.cityline.com",
+      "www.clubsim.com.hk", "www.hkcsl.com", "www.urbtix.hk", "www.uutix.com",
+      "www.price.com.hk", "www.mcdonalds.com.hk", "www.hotlink.com.my",
+      "www.openrice.com", "www.hktvmall.com", "www.klook.com"
+    ],
+    "其他境外服务（当地直连可用）": [
+      "www.windy.com", "www.speedtest.net", "store.steampowered.com",
+      "www.ikea.com.hk", "www.bose.com", "www.fing.com",
+      "www.microsoft.com", "www.apple.com"
     ],
     "本地与局域网": [
       "localhost", "printer.local", "captive.apple.com", "router.home.arpa"

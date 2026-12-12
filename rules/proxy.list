@@ -134,6 +134,17 @@ DOMAIN-SUFFIX,notion.so
 DOMAIN-SUFFIX,notion.site
 DOMAIN-SUFFIX,notionusercontent.com
 
+# ── 短视频与游戏平台 ────────────────────────────────────────────
+# TikTok 与抖音共用字节的基础设施，只列国际版自有域名；抖音仍走直连。
+# 注意：TikTok 按出口 IP 决定内容地区，走代理会看到节点所在地区的内容。
+DOMAIN-SUFFIX,tiktok.com
+DOMAIN-SUFFIX,tiktokv.com
+DOMAIN-SUFFIX,tiktokcdn.com
+DOMAIN-SUFFIX,tiktokcdn-us.com
+DOMAIN-SUFFIX,byteoversea.com
+# Steam 的商店和下载在港区/内地都能直连，社区页面需要代理。
+DOMAIN-SUFFIX,steamcommunity.com
+
 # ── 影音 ────────────────────────────────────────────────────────
 DOMAIN-SUFFIX,twitch.tv
 DOMAIN-SUFFIX,ttvnw.net
@@ -148,9 +159,9 @@ DOMAIN-SUFFIX,scdn.co
 DOMAIN-SUFFIX,spotifycdn.com
 DOMAIN-SUFFIX,spotify.link
 
-# ── 常见被墙站点（未做逐站点实测，按公开可达性归类） ─────────────
-# 默认直连时这一组是「开放式漏配」的缓冲：访客型站点先按已知可达性分组，
-# 出现误判时从本组移出即可。
+# ── 常见被墙站点 ────────────────────────────────────────────────
+# 以下域名都出现在 Loyalsoldier/clash-rules 的 gfw.txt 里（2026-12-12 核对），
+# 直连会失败。默认直连时这一组也是「开放式漏配」的缓冲。
 DOMAIN-SUFFIX,imgur.com
 DOMAIN-SUFFIX,archive.org
 DOMAIN-SUFFIX,quora.com

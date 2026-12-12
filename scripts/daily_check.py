@@ -344,7 +344,10 @@ def main():
             "只能当结构参考，真实信号以设备日志为准"
         )
     for row in gaps[:5]:
-        actions.append(f"GFW 收录但当前直连：{row['host']}（{row['connections']} 次，命中 {row['blocked_by']}）")
+        actions.append(
+            f"GFW 收录、当前直连：{row['host']}（{row['connections']} 次，命中 {row['blocked_by']}）。"
+            "港区通常可用，内地网络会失败；常回内地再决定是否加入名单"
+        )
     for server, row in dns_summary.items():
         if row["count"] >= 20 and row["p95_ms"] > 800:
             actions.append(f"DNS p95 偏高：{server} {row['p95_ms']:.0f} ms")

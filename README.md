@@ -14,7 +14,9 @@
 
 社区把这两种模式叫「白名单」和「黑名单」，方向容易读反：白名单是「名单里的境外域名直连，其余全部代理」（`FINAL,PROXY`），黑名单是「只有名单里的域名代理，其余全部直连」（`FINAL,DIRECT`）。本项目是后者。
 
-默认直连最大的反对意见是「漏一个域名就打不开」。项目用两道检查收口：设备日志里「落到默认直连、但近期有过连接」的主机，以及把这些主机和 `Loyalsoldier/clash-rules` 的 GFW 清单做交叉核对——清单收录但当前直连的，直接补齐。2026-12-12 首次交叉核对就从历史流量里补出了 `naver.com`、`deezer.com`、`ampproject.org`、`gravatar.com`、`linux.do` 和 `global.ssl.fastly.net`。
+默认直连最大的反对意见是「漏一个域名就打不开」。项目用两道检查收口：设备日志里「落到默认直连、但近期有过连接」的主机，以及把这些主机和 `Loyalsoldier/clash-rules` 的 GFW 清单做交叉核对。2026-12-12 首次交叉核对就从历史流量里补出了 `naver.com`、`deezer.com`、`ampproject.org`、`gravatar.com`、`linux.do` 和 `global.ssl.fastly.net`。
+
+核对结果只是线索，不是命令：这台设备常驻香港，GFW 清单里的不少站点在港区直连就能用（`www.bing.com`、`www.v2ex.com`），把它们塞进代理只会更慢。所以「常驻港区」用默认直连省延迟和带宽，**回内地时把 `FINAL,DIRECT` 改成 `FINAL,PROXY`**，未命中规则的境外流量整体切到节点，`GEOIP,CN,DIRECT` 继续兜住国内 IP。
 
 ## 路由顺序
 
@@ -22,7 +24,7 @@
 | --- | --- | --- |
 | 1 | `.cn`、Google 校时主机 | `DIRECT` |
 | 2 | `rules/ads.list` 生成的广告主机（只允许精确主机名） | `REJECT` |
-| 3 | `rules/proxy.list` 的外网关键应用：ChatGPT、Google/YouTube、GitHub 与开发工具、其他 AI 服务、社交资讯、影音、新闻、Tailscale/Raycast | `PROXY` |
+| 3 | `rules/proxy.list` 的外网关键应用：ChatGPT、Google/YouTube、GitHub 与开发工具、其他 AI 服务、社交资讯、短视频（TikTok）与 Steam 社区、影音、新闻、Tailscale/Raycast | `PROXY` |
 | 4 | 本机、局域网、加密 DNS 端点 | `DIRECT` |
 | 5 | `GEOIP,CN,DIRECT,no-resolve` | `DIRECT` |
 | 6 | 其余全部 | `DIRECT` |
@@ -49,6 +51,20 @@
 - **和 GFW 清单交叉核对。** 每日检查把近期访问过、当前直连的主机逐个对照 `gfw.txt`，命中就说明这条会打不开。这是默认直连模式下最直接的一道保险。
 - **从上游规则集核对。** `tests/upstream-manifest.json` 登记了 blackmatrix7 等上游的 Shadowrocket 规则集，每日检查会报出「上游有、我们没有、并且本机近期访问过」的域名。上游只用来发现缺口，不直接分发内容。blackmatrix7 仓库已归档、多数清单停在 2025 年，所以检查会同时报出上游的陈旧程度，不能只依赖它。
 - **共享第三方域名只精确到实际依赖的主机。** 例如 OpenAI 登录用的 `workos.com`、`challenges.cloudflare.com` 只写实际用到的子域，避免把别的服务一起带进代理。
+
+## 手机 App 清单里的境外与香港服务
+
+按「在这个手机上实际装了什么」把 App 分成三类，同一类走同一个策略：
+
+| 类别 | 例子 | 策略 | 原因 |
+| --- | --- | --- | --- |
+| 地区受限的境外服务 | ChatGPT、Claude、Gemini、Gmail、Google Maps、YouTube、X、Instagram、Facebook、Discord、Telegram、GitHub、TikTok、Steam 社区、Tailscale | `PROXY` | OpenAI / Anthropic 不支持香港出口，其余在跨境时也会被拦 |
+| 香港本地服务 | 汇丰香港、ZA Bank、八达通、Cityline、URBTIX、uutix、csl、Club Sim、Price、麦当劳香港、Hotlink | 直连 | 依赖香港出口 IP，走日本节点会直接失败或触发风控 |
+| 当地直连可用的境外服务 | App Store、TestFlight、Safari、Edge、Bose、Windy、Speedtest、GuitarTuna、Steam 商店、IKEA | 直连 | 港区和内地都能直连，绕代理只会更慢 |
+
+TikTok 是唯一的取舍：它在港区本来能直连，但按出口 IP 决定内容地区。把它放进代理意味着看到节点所在地区的内容；如果只想看港区内容，从 `rules/proxy.list` 的「短视频与游戏平台」分组里删掉即可。
+
+这三类的代表主机都写在 `tests/service-expectations.json` 里，测试会钉住「香港本地服务永远不走代理」，防止以后新增代理规则时误伤。
 
 ## 私人过滤规则
 
