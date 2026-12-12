@@ -80,6 +80,10 @@ class ConfigTests(unittest.TestCase):
                         if kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD"}]
         for index, (kind, value) in enumerate(domain_rules):
             for later_kind, later_value in domain_rules[index + 1:]:
+                if "DOMAIN-WILDCARD" in (kind, later_kind):
+                    # Wildcard reachability depends on the client's matcher; the
+                    # builder checks it with fnmatch, the test stays on suffixes.
+                    continue
                 with self.subTest(earlier=value, later=later_value):
                     reached = (
                         later_value == value

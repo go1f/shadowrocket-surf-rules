@@ -178,9 +178,20 @@ DOMAIN,www.bing.com
 # ── 购物与比价 ──────────────────────────────────────────────────
 # 2026-12-12 日志实测：eBay（apisd/mobifts/mobiletelemetry/i.ebayimg/autosug.ebaystatic）
 # 与 price.com.hk（api/apis/tr/m/www）都直连可用但明显偏慢，按用户要求走代理。
+#
+# eBay 的核心站点、图片与描述 CDN 单独列出；各地区站点
+# （ebay.co.uk / ebay.de / ebay.com.hk / ebay.com.au …）用两条通配覆盖：
+# 一条匹配裸域，一条匹配带子域的 www./api. 形式。
+# 广告与追踪类（ebayadservices.com、ebayrtm.com）不进名单。
 DOMAIN-SUFFIX,ebay.com
 DOMAIN-SUFFIX,ebayimg.com
 DOMAIN-SUFFIX,ebaystatic.com
+DOMAIN-SUFFIX,ebaycdn.net
+DOMAIN-SUFFIX,ebaydesc.com
+DOMAIN-SUFFIX,ebay-us.com
+DOMAIN-SUFFIX,ebayinc.com
+DOMAIN-WILDCARD,ebay.*
+DOMAIN-WILDCARD,*.ebay.*
 DOMAIN-SUFFIX,price.com.hk
 
 # ── 新闻 ────────────────────────────────────────────────────────

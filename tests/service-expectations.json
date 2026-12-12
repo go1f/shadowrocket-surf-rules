@@ -37,8 +37,9 @@
     ],
     "购物与比价": [
       "www.ebay.com", "api.ebay.com", "apisd.ebay.com", "i.ebayimg.com",
-      "autosug.ebaystatic.com", "www.price.com.hk", "api.price.com.hk",
-      "apis.price.com.hk", "tr.price.com.hk"
+      "autosug.ebaystatic.com", "i.ebayimg.com", "ebaycdn.net",
+      "img.ebaydesc.com", "www.ebay.co.uk", "www.ebay.de", "www.ebay.com.hk",
+      "www.price.com.hk", "api.price.com.hk", "apis.price.com.hk", "tr.price.com.hk"
     ],
     "新闻": [
       "www.bbc.com", "www.nytimes.com", "www.bloomberg.com"
