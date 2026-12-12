@@ -16,7 +16,9 @@
 
 默认直连最大的反对意见是「漏一个域名就打不开」。项目用两道检查收口：设备日志里「落到默认直连、但近期有过连接」的主机，以及把这些主机和 `Loyalsoldier/clash-rules` 的 GFW 清单做交叉核对。2026-12-12 首次交叉核对就从历史流量里补出了 `naver.com`、`deezer.com`、`ampproject.org`、`gravatar.com`、`linux.do` 和 `global.ssl.fastly.net`。
 
-核对结果只是线索，不是命令：这台设备常驻香港，GFW 清单里的不少站点在港区直连就能用（`www.bing.com`、`www.v2ex.com`），把它们塞进代理只会更慢。所以「常驻港区」用默认直连省延迟和带宽，**回内地时把 `FINAL,DIRECT` 改成 `FINAL,PROXY`**，未命中规则的境外流量整体切到节点，`GEOIP,CN,DIRECT` 继续兜住国内 IP。
+这台设备在大陆使用：GFW 清单收录的站点直连就是打不开，所以核对出来的缺口当天补进名单，不做「先观察」。列表里同时有香港银行、八达通、票务和运营商 App，它们需要香港出口，走日本节点反而失败，因此保持直连（见下一节）。
+
+如果改到境外或想临时「境外全走代理」，把 `FINAL,DIRECT` 改成 `FINAL,PROXY` 即可，`GEOIP,CN,DIRECT` 继续兜住国内 IP。
 
 ## 路由顺序
 
@@ -59,8 +61,8 @@
 | 类别 | 例子 | 策略 | 原因 |
 | --- | --- | --- | --- |
 | 地区受限的境外服务 | ChatGPT、Claude、Gemini、Gmail、Google Maps、YouTube、X、Instagram、Facebook、Discord、Telegram、GitHub、TikTok、Steam 社区、Tailscale | `PROXY` | OpenAI / Anthropic 不支持香港出口，其余在跨境时也会被拦 |
-| 香港本地服务 | 汇丰香港、ZA Bank、八达通、Cityline、URBTIX、uutix、csl、Club Sim、Price、麦当劳香港、Hotlink | 直连 | 依赖香港出口 IP，走日本节点会直接失败或触发风控 |
-| 当地直连可用的境外服务 | App Store、TestFlight、Safari、Edge、Bose、Windy、Speedtest、GuitarTuna、Steam 商店、IKEA | 直连 | 港区和内地都能直连，绕代理只会更慢 |
+| 香港本地服务 | 汇丰香港、ZA Bank、八达通、Cityline、URBTIX、uutix、csl、Club Sim、Price、麦当劳香港、Hotlink | 直连 | 需要香港出口 IP；大陆直连香港可用，走日本节点反而失败或触发风控 |
+| 直连可用的境外服务 | App Store、TestFlight、Safari、Edge、Bose、Windy、Speedtest、GuitarTuna、Steam 商店、IKEA | 直连 | 大陆也能直连，绕代理只会更慢 |
 
 TikTok 是唯一的取舍：它在港区本来能直连，但按出口 IP 决定内容地区。把它放进代理意味着看到节点所在地区的内容；如果只想看港区内容，从 `rules/proxy.list` 的「短视频与游戏平台」分组里删掉即可。
 

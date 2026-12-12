@@ -170,6 +170,10 @@ DOMAIN-SUFFIX,tumblr.com
 DOMAIN-SUFFIX,linkedin.com
 DOMAIN-SUFFIX,duckduckgo.com
 DOMAIN-SUFFIX,blogger.com
+# 2026-12-12 日志里新出现的访问，且都在 gfw.txt 里。
+DOMAIN-SUFFIX,v2ex.com
+DOMAIN-SUFFIX,metacubex.one
+DOMAIN,www.bing.com
 
 # ── 新闻 ────────────────────────────────────────────────────────
 DOMAIN-SUFFIX,bbc.com

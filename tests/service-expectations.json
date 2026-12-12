@@ -40,7 +40,8 @@
     ],
     "按 GFW 列表核对": [
       "apis.naver.com", "auth.deezer.com", "pipe.deezer.com",
-      "cdn.ampproject.org", "secure.gravatar.com", "linux.do"
+      "cdn.ampproject.org", "secure.gravatar.com", "linux.do",
+      "www.v2ex.com", "wiki.metacubex.one", "www.bing.com"
     ],
     "远程组网与常驻工具": [
       "controlplane.tailscale.com", "log.tailscale.com", "derp20d.tailscale.com",
