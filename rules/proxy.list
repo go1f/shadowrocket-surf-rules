@@ -148,12 +148,34 @@ DOMAIN-SUFFIX,scdn.co
 DOMAIN-SUFFIX,spotifycdn.com
 DOMAIN-SUFFIX,spotify.link
 
+# ── 常见被墙站点（未做逐站点实测，按公开可达性归类） ─────────────
+# 默认直连时这一组是「开放式漏配」的缓冲：访客型站点先按已知可达性分组，
+# 出现误判时从本组移出即可。
+DOMAIN-SUFFIX,imgur.com
+DOMAIN-SUFFIX,archive.org
+DOMAIN-SUFFIX,quora.com
+DOMAIN-SUFFIX,pinterest.com
+DOMAIN-SUFFIX,tumblr.com
+DOMAIN-SUFFIX,linkedin.com
+DOMAIN-SUFFIX,duckduckgo.com
+DOMAIN-SUFFIX,blogger.com
+
 # ── 新闻 ────────────────────────────────────────────────────────
 DOMAIN-SUFFIX,bbc.com
 DOMAIN-SUFFIX,bbc.co.uk
 DOMAIN-SUFFIX,bbci.co.uk
 DOMAIN-SUFFIX,nytimes.com
 DOMAIN-SUFFIX,bloomberg.com
+
+# ── 日志实测：被 GFW 收录，直连打不开 ───────────────────────────
+# 2026-12-12 用 Loyalsoldier/clash-rules 的 gfw.txt 交叉核对设备日志，
+# 这些主机在默认直连后会失败，因此显式代理。
+DOMAIN-SUFFIX,naver.com
+DOMAIN-SUFFIX,deezer.com
+DOMAIN-SUFFIX,ampproject.org
+DOMAIN-SUFFIX,gravatar.com
+DOMAIN-SUFFIX,global.ssl.fastly.net
+DOMAIN-SUFFIX,linux.do
 
 # ── 远程组网与常驻工具 ──────────────────────────────────────────
 # Tailscale 控制面和 DERP 中继当前经代理可用；ts.net 仍由 skip-proxy 直接放行。

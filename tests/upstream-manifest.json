@@ -1,5 +1,8 @@
 {
-  "note": "用于每日覆盖检查的上游规则集。只用来发现「我们的代理名单漏了哪些服务域名」，不直接分发上游内容。",
+  "note": "用于每日覆盖检查的上游规则集。只用来发现「我们的代理名单漏了哪些服务域名」，不直接分发上游内容。blackmatrix7/ios_rule_script 已于 2026 年归档，部分清单（如 OpenAI、GitHub）停在 2025-06，因此它只作结构参考；真实信号以设备日志为准。",
+  "blocklists": {
+    "Loyalsoldier gfw.txt": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt"
+  },
   "services": {
     "OpenAI": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/OpenAI/OpenAI.list",
     "Google": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/Google/Google.list",

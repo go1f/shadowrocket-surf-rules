@@ -110,8 +110,49 @@ def previous_proxy_hosts(directory, current):
     return hosts
 
 
+def fetch_blocklist(url, cache, offline):
+    """Return (suffixes, last_modified) for a Clash provider block list."""
+    target = cache / "gfw.txt"
+    text = None
+    stamp = None
+    if not offline:
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "shadowrocket-surf-rules"})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                text = response.read().decode("utf-8", "replace")
+                stamp = response.headers.get("Last-Modified")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        except OSError as error:
+            print(f"blocklist fetch failed: {error}", file=sys.stderr)
+    if text is None and target.exists():
+        text = target.read_text(encoding="utf-8")
+    if text is None:
+        return set(), None
+    suffixes = set()
+    for line in text.splitlines():
+        line = line.strip()
+        if not line.startswith("-"):
+            continue
+        value = line.split("'")[1].strip().lower() if "'" in line else line.lstrip("- ").strip()
+        suffixes.add(value[2:] if value.startswith("+.") else value)
+    return suffixes, stamp
+
+
+def blocked_base(host, suffixes):
+    """Return the blocklist entry that covers host, or None."""
+    candidate = host.lower().rstrip(".")
+    while True:
+        if candidate in suffixes:
+            return candidate
+        if "." not in candidate:
+            return None
+        candidate = candidate.split(".", 1)[1]
+
+
 def fetch_upstream(manifest, cache, offline):
     available = {}
+    updated = {}
     for service, url in manifest["services"].items():
         target = cache / f"{re.sub(r'[^a-z0-9]+', '-', service.lower())}.list"
         text = None
@@ -128,12 +169,18 @@ def fetch_upstream(manifest, cache, offline):
         if text is None:
             continue
         domains = []
+        stamp = None
         for line in text.splitlines():
+            if line.startswith("# UPDATED:"):
+                stamp = line.split(":", 1)[1].strip()
+                continue
             fields = line.split(",")
             if len(fields) >= 2 and fields[0] in {"DOMAIN", "DOMAIN-SUFFIX"}:
                 domains.append(fields[1].strip().lower())
         available[service] = domains
-    return available
+        if stamp:
+            updated[service] = stamp
+    return available, updated
 
 
 def main():
@@ -198,7 +245,37 @@ def main():
     ][: args.top]
 
     manifest = json.loads((ROOT / "tests/upstream-manifest.json").read_text(encoding="utf-8"))
-    upstream = fetch_upstream(manifest, ROOT / ".private/upstream", args.offline)
+    blocklist = set()
+    blocklist_age = None
+    for name, url in manifest.get("blocklists", {}).items():
+        entries, stamp = fetch_blocklist(url, ROOT / ".private/upstream", args.offline)
+        blocklist |= entries
+        if stamp:
+            try:
+                blocklist_age = (now - datetime.strptime(stamp, "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=None)).days
+            except ValueError:
+                pass
+        blocklist_name = name
+    gaps = []
+    for host, count in observed_hosts.items():
+        if policy_for(rules, host) == "PROXY":
+            continue
+        base = blocked_base(host, blocklist)
+        if base:
+            gaps.append({
+                "host": host, "connections": count, "blocked_by": base,
+                "previously_proxied": historical.get(host, 0),
+            })
+    gaps.sort(key=lambda row: -row["connections"])
+    upstream, upstream_updated = fetch_upstream(manifest, ROOT / ".private/upstream", args.offline)
+    stale = []
+    for service, stamp in upstream_updated.items():
+        try:
+            age = (now - datetime.fromisoformat(stamp)).days
+        except ValueError:
+            continue
+        if age > 180:
+            stale.append({"service": service, "updated": stamp, "age_days": age})
     missing = []
     for service, domains in upstream.items():
         for domain in domains:
@@ -239,6 +316,14 @@ def main():
     for row in missing[:10]:
         if row["observed_connections"]:
             actions.append(f"上游新增候选：{row['service']} 的 {row['domain']}（近期 {row['observed_connections']} 次连接）")
+    if stale:
+        oldest = max(row["age_days"] for row in stale)
+        actions.append(
+            f"上游集陈旧：{len(stale)}/{len(upstream)} 个超过 180 天，最旧 {oldest} 天；"
+            "只能当结构参考，真实信号以设备日志为准"
+        )
+    for row in gaps[:5]:
+        actions.append(f"GFW 收录但当前直连：{row['host']}（{row['connections']} 次，命中 {row['blocked_by']}）")
     for server, row in dns_summary.items():
         if row["count"] >= 20 and row["p95_ms"] > 800:
             actions.append(f"DNS p95 偏高：{server} {row['p95_ms']:.0f} ms")
@@ -270,6 +355,13 @@ def main():
             "services_checked": len(upstream),
             "missing_domains": len(missing),
             "missing": missing[: args.top * 2],
+            "stale_sources": stale,
+        },
+        "blocklist": {
+            "source": blocklist_name if blocklist else None,
+            "entries": len(blocklist),
+            "age_days": blocklist_age,
+            "gaps": gaps[: args.top * 2],
         },
         "dns": dns_summary,
         "actions": actions,
@@ -287,7 +379,7 @@ def main():
     print(f"config: {report['config']['bytes']} bytes, {proxy_rules} proxy rules, FINAL {rules[-1][2]}")
     print(f"logs: {len(proxy)} connections / {len(dns)} DNS records since {since.isoformat()}")
     print(f"fallthrough hosts: {len(fallthrough)} | proxied hosts: {len(proxied)} | "
-          f"upstream misses: {len(missing)}")
+          f"upstream misses: {len(missing)} | blocklist gaps: {len(gaps)}")
     for action in actions:
         print(f"- {action}")
     print(f"report: {archive}")

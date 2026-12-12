@@ -34,6 +34,10 @@
     "新闻": [
       "www.bbc.com", "www.nytimes.com", "www.bloomberg.com"
     ],
+    "按 GFW 列表核对": [
+      "apis.naver.com", "auth.deezer.com", "pipe.deezer.com",
+      "cdn.ampproject.org", "secure.gravatar.com", "linux.do"
+    ],
     "远程组网与常驻工具": [
       "controlplane.tailscale.com", "log.tailscale.com", "derp20d.tailscale.com",
       "backend.raycast.com", "x.raycast-releases.com"

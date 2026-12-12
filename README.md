@@ -12,6 +12,10 @@
 
 `GEOIP,CN,DIRECT` 和局域网规则仍然保留在 FINAL 之前，把最后一行改回 `FINAL,PROXY` 就能恢复「境外全走代理」，国内和本地流量不受影响。
 
+社区把这两种模式叫「白名单」和「黑名单」，方向容易读反：白名单是「名单里的境外域名直连，其余全部代理」（`FINAL,PROXY`），黑名单是「只有名单里的域名代理，其余全部直连」（`FINAL,DIRECT`）。本项目是后者。
+
+默认直连最大的反对意见是「漏一个域名就打不开」。项目用两道检查收口：设备日志里「落到默认直连、但近期有过连接」的主机，以及把这些主机和 `Loyalsoldier/clash-rules` 的 GFW 清单做交叉核对——清单收录但当前直连的，直接补齐。2026-12-12 首次交叉核对就从历史流量里补出了 `naver.com`、`deezer.com`、`ampproject.org`、`gravatar.com`、`linux.do` 和 `global.ssl.fastly.net`。
+
 ## 路由顺序
 
 | 顺序 | 内容 | 动作 |
@@ -42,7 +46,8 @@
 `rules/proxy.list` 是唯一需要日常追加的文件。每条规则必须能用日志或上游规则集解释：
 
 - **从设备日志补。** `python3 scripts/daily_check.py` 会把「现在落到默认直连、但 24 小时内有过连接」的主机列出来，并标出它之前是否走过代理。明显被墙又没在名单里的，按服务分组补进去。
-- **从上游规则集核对。** `tests/upstream-manifest.json` 登记了 blackmatrix7 等上游的 Shadowrocket 规则集，每日检查会报出「上游有、我们没有、并且本机近期访问过」的域名。上游只用来发现缺口，不直接分发内容。
+- **和 GFW 清单交叉核对。** 每日检查把近期访问过、当前直连的主机逐个对照 `gfw.txt`，命中就说明这条会打不开。这是默认直连模式下最直接的一道保险。
+- **从上游规则集核对。** `tests/upstream-manifest.json` 登记了 blackmatrix7 等上游的 Shadowrocket 规则集，每日检查会报出「上游有、我们没有、并且本机近期访问过」的域名。上游只用来发现缺口，不直接分发内容。blackmatrix7 仓库已归档、多数清单停在 2025 年，所以检查会同时报出上游的陈旧程度，不能只依赖它。
 - **共享第三方域名只精确到实际依赖的主机。** 例如 OpenAI 登录用的 `workos.com`、`challenges.cloudflare.com` 只写实际用到的子域，避免把别的服务一起带进代理。
 
 ## 私人过滤规则
@@ -85,7 +90,7 @@ python3 scripts/audit_coverage.py         # 国内榜单语料是否被误代理
 python3 -m unittest discover -s tests -v
 ```
 
-`daily_check.py` 输出三件事：历史代理主机里哪些现在落到默认直连、哪些主机落到默认直连且近期有连接（代理名单候选）、上游规则集里有而本项目没有的域名。报告写入 `.private/performance/daily-report-*.json`，只在本机保留。
+`daily_check.py` 输出四件事：历史代理主机里哪些现在落到默认直连、哪些主机落到默认直连且近期有连接（名单候选）、哪些主机被 GFW 清单收录但当前直连（会打不开）、上游规则集里有而本项目没有的域名。报告写入 `.private/performance/daily-report-*.json`，只在本机保留。
 
 ## 覆盖审计与本机日志
 

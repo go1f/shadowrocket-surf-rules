@@ -25,8 +25,9 @@ class DailyCheckTests(unittest.TestCase):
 
     def test_offline_upstream_uses_only_the_cache(self):
         services = {"services": {"Nothing": "https://invalid.invalid/list"}}
-        result = daily_check.fetch_upstream(services, ROOT / ".private/upstream-test", True)
-        self.assertEqual(result, {})
+        available, updated = daily_check.fetch_upstream(services, ROOT / ".private/upstream-test", True)
+        self.assertEqual(available, {})
+        self.assertEqual(updated, {})
 
     def test_manifest_lists_only_shadowrocket_lists(self):
         manifest = json.loads((ROOT / "tests/upstream-manifest.json").read_text(encoding="utf-8"))
