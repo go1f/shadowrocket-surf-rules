@@ -7,14 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
-    while IFS= read -r line; do
-        if [[ "$line" == *SSH_AUTH_SOCK* ]]; then
-            export SSH_AUTH_SOCK="${line##*=> }"
-            break
-        fi
-    done < <(launchctl print "gui/$(id -u)" 2>/dev/null || true)
-fi
+eval "$(bash scripts/ssh_env.sh)"
 
 if ! ssh-add -l >/dev/null 2>&1; then
     if ! ssh-add --apple-load-keychain ~/.ssh/id_ed25519_github >/dev/null 2>&1; then
