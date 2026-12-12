@@ -6,6 +6,7 @@
 
 # 加密 DNS 端点：用 IP 直接连接，避免解析器自身依赖域名解析。
 IP-CIDR,223.6.6.6/32,no-resolve
+IP-CIDR,223.5.5.5/32,no-resolve
 IP-CIDR,1.12.12.12/32,no-resolve
 
 DOMAIN,localhost

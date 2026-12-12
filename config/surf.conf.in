@@ -7,8 +7,10 @@
 [General]
 ipv6 = true
 prefer-ipv6 = false
-# 阿里 DoT、腾讯 DoH 并行解析，避免两家均依赖 853 端口。
-dns-server = tls://223.6.6.6,https://1.12.12.12/dns-query
+# 阿里公共 DNS 的 DoQ（QUIC/UDP 853）优先：2026-12-12 用 aioquic 实测 223.6.6.6
+# 与 223.5.5.5 都能完成 RFC 9250 标准的 doq ALPN 握手并正常应答；腾讯 DoQ 未通过
+# 握手，因此腾讯仍用 DoH。阿里 DoT 与腾讯 DoH 保留在后面做同协议族之外的兜底。
+dns-server = doq://223.6.6.6,doq://223.5.5.5,tls://223.6.6.6,https://1.12.12.12/dns-query
 fallback-dns-server = tls://223.6.6.6,https://1.12.12.12/dns-query
 dns-direct-system = false
 dns-fallback-system = false

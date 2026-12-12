@@ -105,13 +105,20 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(settings["dns-direct-fallback-proxy"], "false")
         primary = settings["dns-server"].split(",")
         fallback = settings["fallback-dns-server"].split(",")
-        self.assertEqual(set(primary), {"https://1.12.12.12/dns-query", "tls://223.6.6.6"})
-        self.assertEqual(set(fallback), set(primary))
+        self.assertEqual(set(primary), {
+            "doq://223.6.6.6", "doq://223.5.5.5",
+            "tls://223.6.6.6", "https://1.12.12.12/dns-query",
+        })
+        self.assertEqual(set(fallback), {"tls://223.6.6.6", "https://1.12.12.12/dns-query"})
+        # Verified DoQ endpoints keep the highest priority; a transport without a
+        # working QUIC path must stay behind them.
+        schemes = [urlsplit(server).scheme for server in primary]
+        self.assertEqual(schemes[:2], ["doq", "doq"])
         self.assertEqual(settings["tun-excluded-routes"].split(","), ["224.0.0.251/32", "ff02::fb/128"])
         for server in primary + fallback:
             with self.subTest(server=server):
                 endpoint = urlsplit(server)
-                self.assertIn(endpoint.scheme, {"https", "tls"})
+                self.assertIn(endpoint.scheme, {"https", "tls", "doq"})
                 address = ip_address(endpoint.hostname)
                 self.assertEqual(policy_for_address(self.rules, str(address)), "DIRECT")
 

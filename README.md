@@ -1,6 +1,6 @@
 # Shadowrocket Surf Rules
 
-适用于 iOS Shadowrocket 的轻量配置。**默认直连，只有 `rules/proxy.list` 里的外网关键应用走代理。** DNS 使用阿里 DoT 与腾讯 DNSPod DoH 两个端点并行查询。主配置包含广告域名规则，另有哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐、高德地图六个可选开屏增强模块。
+适用于 iOS Shadowrocket 的轻量配置。**默认直连，只有 `rules/proxy.list` 里的外网关键应用走代理。** DNS 首选阿里公共 DNS 的 DoQ（QUIC/UDP 853），不可用时退回阿里 DoT 与腾讯 DNSPod DoH。主配置包含广告域名规则，另有哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐、高德地图六个可选开屏增强模块。
 
 ## 为什么默认直连
 
@@ -41,7 +41,9 @@
 
 如需更新 `GEOIP,CN` 使用的国家库，在 Shadowrocket 打开「设置 → GeoLite2 数据库 → 国家」，粘贴下载链接后点「更新」。默认可用客户端内置库。 [Hackl0us GeoIP2-CN Country.mmdb](https://raw.githubusercontent.com/Hackl0us/GeoIP2-CN/release/Country.mmdb)
 
-加密 DNS 端点都使用 IP 地址，可以直接建立 TLS 连接。配置关闭系统 DNS 回退，覆盖 Shadowrocket 接管的 DNS 请求。`*.local` 和 `*.xiaopeng.*` 使用当前网络的系统解析器。
+加密 DNS 端点都使用 IP 地址：DoQ 与 DoT 先连 IP 再校验证书，冷启动不需要先解析解析器自己的域名。配置关闭系统 DNS 回退，覆盖 Shadowrocket 接管的 DNS 请求。
+
+DoQ 是 2026-12-12 加上去的，端点是实测通过的：阿里 `223.6.6.6`、`223.5.5.5` 能完成 RFC 9250 标准的 `doq` ALPN 握手并正常应答（`scripts/probe_doq.py`，需 aioquic）；腾讯 `1.12.12.12`、`119.29.29.29` 以及 AdGuard、Google、Cloudflare 的 DoQ 从大陆网络握手都超时，所以它们没有进主配置。DoQ 排在 DoT/DoH 之前，只要它握手失败就自动回落到后面两个端点。`*.local` 和 `*.xiaopeng.*` 使用当前网络的系统解析器。
 
 默认直连意味着这些以前要靠规则兜底的东西不再需要单独维护：微信图片与朋友圈、Apple/iCloud、国内银行与聚合支付、阿里云/腾讯云/百度云、小红书、京东、淘宝、飞书、DeepSeek、迅雷、国内影音与常用 App。名单里只在「必须经代理」时出现条目。
 
