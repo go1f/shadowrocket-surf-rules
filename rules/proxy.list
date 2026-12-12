@@ -175,6 +175,14 @@ DOMAIN-SUFFIX,v2ex.com
 DOMAIN-SUFFIX,metacubex.one
 DOMAIN,www.bing.com
 
+# ── 购物与比价 ──────────────────────────────────────────────────
+# 2026-12-12 日志实测：eBay（apisd/mobifts/mobiletelemetry/i.ebayimg/autosug.ebaystatic）
+# 与 price.com.hk（api/apis/tr/m/www）都直连可用但明显偏慢，按用户要求走代理。
+DOMAIN-SUFFIX,ebay.com
+DOMAIN-SUFFIX,ebayimg.com
+DOMAIN-SUFFIX,ebaystatic.com
+DOMAIN-SUFFIX,price.com.hk
+
 # ── 新闻 ────────────────────────────────────────────────────────
 DOMAIN-SUFFIX,bbc.com
 DOMAIN-SUFFIX,bbc.co.uk

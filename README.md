@@ -62,8 +62,8 @@ DoQ 是 2026-12-12 加上去的，端点是实测通过的：阿里 `223.6.6.6`�
 
 | 类别 | 例子 | 策略 | 原因 |
 | --- | --- | --- | --- |
-| 地区受限的境外服务 | ChatGPT、Claude、Gemini、Gmail、Google Maps、YouTube、X、Instagram、Facebook、Discord、Telegram、GitHub、TikTok、Steam 社区、Tailscale | `PROXY` | OpenAI / Anthropic 不支持香港出口，其余在跨境时也会被拦 |
-| 香港本地服务 | 汇丰香港、ZA Bank、八达通、Cityline、URBTIX、uutix、csl、Club Sim、Price、麦当劳香港、Hotlink | 直连 | 需要香港出口 IP；大陆直连香港可用，走日本节点反而失败或触发风控 |
+| 地区受限或明显偏慢的境外服务 | ChatGPT、Claude、Gemini、Gmail、Google Maps、YouTube、X、Instagram、Facebook、Discord、Telegram、GitHub、TikTok、Steam 社区、Tailscale、eBay、Price.com.hk | `PROXY` | OpenAI / Anthropic 不支持香港出口，其余在跨境时会被拦或变慢 |
+| 香港本地服务 | 汇丰香港、ZA Bank、八达通、Cityline、URBTIX、uutix、csl、Club Sim、麦当劳香港、Hotlink | 直连 | 需要香港出口 IP；大陆直连香港可用，走日本节点反而失败或触发风控 |
 | 直连可用的境外服务 | App Store、TestFlight、Safari、Edge、Bose、Windy、Speedtest、GuitarTuna、Steam 商店、IKEA | 直连 | 大陆也能直连，绕代理只会更慢 |
 
 TikTok 是唯一的取舍：它在港区本来能直连，但按出口 IP 决定内容地区。把它放进代理意味着看到节点所在地区的内容；如果只想看港区内容，从 `rules/proxy.list` 的「短视频与游戏平台」分组里删掉即可。

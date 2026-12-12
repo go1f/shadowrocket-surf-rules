@@ -35,6 +35,11 @@
     "影音": [
       "www.twitch.tv", "www.netflix.com", "open.spotify.com", "i.scdn.co"
     ],
+    "购物与比价": [
+      "www.ebay.com", "api.ebay.com", "apisd.ebay.com", "i.ebayimg.com",
+      "autosug.ebaystatic.com", "www.price.com.hk", "api.price.com.hk",
+      "apis.price.com.hk", "tr.price.com.hk"
+    ],
     "新闻": [
       "www.bbc.com", "www.nytimes.com", "www.bloomberg.com"
     ],
@@ -84,7 +89,7 @@
       "www.hsbc.com.hk", "www.hsbc.com", "www.zabank.com.hk", "www.za.group",
       "www.octopus.com.hk", "www.octopuscards.com", "www.cityline.com",
       "www.clubsim.com.hk", "www.hkcsl.com", "www.urbtix.hk", "www.uutix.com",
-      "www.price.com.hk", "www.mcdonalds.com.hk", "www.hotlink.com.my",
+      "www.mcdonalds.com.hk", "www.hotlink.com.my",
       "www.openrice.com", "www.hktvmall.com", "www.klook.com"
     ],
     "其他境外服务（当地直连可用）": [
