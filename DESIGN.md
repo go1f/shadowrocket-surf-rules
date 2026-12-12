@@ -4,9 +4,18 @@
 
 ## 方案结论
 
-主配置 `go1f-surf.conf` 内嵌域名级广告规则，在 Shadowrocket 的「配置」路由模式下使用。受客户端接管的公网 DNS 查询采用加密解析，广告优先按域名拦截。代理流量使用首页选中的 `PROXY` 节点，节点地区和名称在设备端的服务器订阅中筛选。哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐和高德地图各有一个可选开屏模块。
+主配置 `go1f-surf.conf` 内嵌域名级广告规则，在 Shadowrocket 的「配置」路由模式下使用。受客户端接管的公网 DNS 查询采用加密解析，广告优先按域名拦截。**默认策略是直连**，只有按服务分组维护的外网关键应用名单走代理；`GEOIP,CN,DIRECT` 与局域网规则保留在兜底之前，便于一行切回「境外全走代理」。代理流量使用首页选中的 `PROXY` 节点，节点地区和名称在设备端的服务器订阅中筛选。哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐和高德地图各有一个可选开屏模块。
 
 配置订阅和节点订阅分别更新。个人 GitHub 仓库 `shadowrocket-surf-rules` 仅发布公开配置和规则。设备端的 Shadowrocket 管理节点订阅及订阅过滤条件。
+
+### 默认策略改成直连的原因
+
+2026 年 12 月 12 日的调研里，主流开源配置仍以「国内直连 + 国外代理」为主：[Hackl0us/SS-Rule-Snippet](https://github.com/Hackl0us/SS-Rule-Snippet) 和 [ithtelab/sr-adblock](https://github.com/ithtelab/sr-adblock) 的配置都以 `GEOIP,CN,DIRECT` 加 `FINAL,PROXY` 结尾；[Johnshall/Shadowrocket-ADBlock-Rules-Forever](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever) 把两种模式都做成独立文件，`sr_proxy_banad.conf` 是 `FINAL,proxy`，`sr_direct_banad.conf` 是 `FINAL,direct`。
+
+本项目原先采用默认代理，测试期两天的设备日志显示维护成本集中在国内一侧：漏配的国内业务域名会被送进节点（微信统计、夸克与通义、字节上报、阿里云盘、mmstat），iCloud 私密中继的 OHTTP 流量也会被二次代理。这类问题表现为速度或地区异常，不容易被发现。默认直连后，同样的漏配表现为「某个被墙站点打不开」，一次可见的失败，补一条规则即可，而且被墙服务集中在少数已知大站，可以用上游规则集核对缺口。两害相权取其轻，因此默认值改为直连。
+
+代价需要写清楚：默认直连不会自动覆盖新的被墙域名。缓解手段是每日检查（`scripts/daily_check.py`）报出「落到默认直连且近期有连接」的主机，以及上游规则集里「有、本机访问过、而本项目没有」的域名。
+
 
 ## 社区方案对比
 
@@ -27,11 +36,14 @@
 
 | 顺序 | 匹配 | 动作 |
 | --- | --- | --- |
-| 1 | ChatGPT 和 OpenAI 核心服务域名、DNS 检测域名例外 | 进入内置 `PROXY`，优先于广告和直连规则 |
-| 2 | 开屏误杀例外、已确认的局域网目标和微信媒体域名 | 例外显式指定原本应使用的策略，局域网和微信媒体域名直连 |
-| 3 | 专用开屏广告域名、已验证的公共广告域名 | `REJECT`，规则构建时写入主配置 |
-| 4 | 常用国内服务域名、`.cn`，以及已有目标 IP 时适用的腾讯网络和国内 IP 规则 | `DIRECT` |
-| 5 | 其他目的地 | `FINAL,PROXY` |
+| 1 | 直连例外：`.cn`、Google 校时主机 | `DIRECT` |
+| 2 | 专用开屏广告主机、已验证的公共广告主机（只允许精确主机名） | `REJECT`，规则构建时写入主配置 |
+| 3 | 外网关键应用：ChatGPT/OpenAI、Google/YouTube、GitHub 与开发工具、其他 AI 服务、社交资讯、影音、新闻、Tailscale/Raycast | `PROXY` |
+| 4 | 本机、局域网、加密 DNS 端点 | `DIRECT` |
+| 5 | 国内目标 IP | `GEOIP,CN,DIRECT,no-resolve` |
+| 6 | 其他目的地 | `FINAL,DIRECT` |
+
+顺序由构建器固定，规则文件只填内容。构建器拒绝「前面的规则让后面规则失效」的写法，并限制每个分节的条数，避免规则堆积成没人敢改的历史包袱。
 
 核心域名基于 OpenAI 官方网络说明维护，覆盖认证、会话、静态资源和附件。共享第三方域名按实际依赖精确匹配。使用 ChatGPT 的文本流式输出、附件、登录与 WebSocket 做回归验证。 [OpenAI 网络建议](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)
 
@@ -41,7 +53,7 @@ Shadowrocket 的 `PROXY` 使用首页当前节点。使用者在自己的服务�
 
 ### DNS 加密
 
-主解析选择阿里公共 DNS 和腾讯 DNSPod 的 DoH，备用提供 Cloudflare 和 Google Public DNS 的 DoH，以及阿里 `tls://223.5.5.5`。端点用 IP 直接连接，DoH 冷启动无需先为解析器查询域名。四个 DoH 端点的 IP 证书与 DNS 应答已在开发环境验证。允许 `DIRECT` 的公网业务仍由客户端配置的加密 DNS 解析。不同网络下的解析选择与故障表现待 Wi-Fi 和蜂窝网实测。 [阿里公共 DNS](https://alidns.com/) · [腾讯 DNSPod](https://cloud.tencent.com/document/product/302/110786) · [Cloudflare DNS](https://developers.cloudflare.com/1.1.1.1/ip-addresses/) · [Google Public DNS](https://developers.google.com/speed/public-dns/docs/doh)
+主解析选择阿里公共 DNS 的 DoT 和腾讯 DNSPod 的 DoH，备用使用同样两个端点。端点用 IP 直接连接，DoH 冷启动无需先为解析器查询域名，且不依赖境外解析器。允许 `DIRECT` 的公网业务仍由客户端配置的加密 DNS 解析。不同网络下的解析选择与故障表现待 Wi-Fi 和蜂窝网实测。 [阿里公共 DNS](https://alidns.com/) · [腾讯 DNSPod](https://cloud.tencent.com/document/product/302/110786) · [Cloudflare DNS](https://developers.cloudflare.com/1.1.1.1/ip-addresses/) · [Google Public DNS](https://developers.google.com/speed/public-dns/docs/doh)
 
 主配置应关闭系统 DNS 和明文备用解析。优先验证 DoH 引导、节点域名解析和代理侧解析。如果解析器需要经代理才能连通，先验证隧道启动时能否在无循环依赖的情况下建立 DoH。分别在本地接口观察冷启动、直连、代理、IPv6 切换和故障时的 TCP/UDP 53 请求。若该客户端版本有无法关闭的明文行为，记录具体触发条件，按实测结果决定是否达到发布条件。 [Shadowrocket App Store 能力与版本记录](https://apps.apple.com/us/app/shadowrocket/id932747118)
 
@@ -59,14 +71,16 @@ Shadowrocket 的 `PROXY` 使用首页当前节点。使用者在自己的服务�
 
 | 拟建路径 | 用途 |
 | --- | --- |
-| `config/surf.conf.in` | 路由顺序、DoH 设置和广告规则插入位置 |
-| `rules/` | 原创和允许再分发的域名清单、例外、来源与适用版本 |
-| `scripts/build.py` | Python 标准库构建，按固定顺序输出、去重和生成摘要 |
-| `.github/workflows/update.yml` | 计划任务、手动运行、校验和发布 |
+| `config/surf.conf.in` | 路由顺序、DoH 设置和四个规则分节的插入位置 |
+| `rules/` | 按分节维护的规则清单：`exceptions`、`ads`、`proxy`、`system` |
+| `scripts/build.py` | Python 标准库构建，渲染分节、校验可达性和预算 |
+| `scripts/router.py` | 与客户端一致的规则匹配实现，测试和审计共用 |
+| `scripts/daily_check.py` | 每日检查：日志、默认直连候选、上游覆盖缺口 |
+| `.github/workflows/update.yml` | 每日计划任务、手动运行、校验和发布 |
 
-1. **素材更新。** 代码默认分支维护审核过的规则。更新时对照已登记的公开上游以及 OpenAI 地区和网络说明。新增广告规则、地区和影响关键服务的调整经审核再并入。已确认地区撤下时，先暂停受影响的候选并复查设备端选择。定时任务发布审核后的版本。
-2. **构建校验。** 检查域名和规则类型、行数和文件体积、重复规则、核心域名与广告规则的冲突、候选地区与官方资料的一致性，以及输出是否含节点凭据、私有订阅和本机信息。相同输入产物一致。上游异常、输出为空、变化超出预期或校验失败时，保留上个可用版本。
-3. **发布。** `release` 分支提供统一的 `go1f-surf.conf` 下载地址，旧配置地址继续提供相同内容。定时构建在每周一北京时间 08:17 运行，UTC cron 为 `17 0 * * 1`，并支持手动触发。校验后在一次提交中发布配置和模块。GitHub 计划任务可能延后，公开仓库长期无活动也可能暂停。 [GitHub Actions 计划任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+1. **素材更新。** 代码默认分支维护审核过的规则。每日检查读取设备日志和已登记的公开上游，报出「落到默认直连且近期有连接」的主机与「上游有、本机访问过、本项目没有」的域名；确认后再并入 `rules/proxy.list`。新增广告规则、影响关键服务的调整经审核再并入。定时任务发布审核后的版本。
+2. **构建校验。** 检查域名和规则类型、各分节条数与配置体积预算、重复规则、跨分节的可达性冲突、广告规则是否只命中精确主机，以及输出是否含节点凭据、私有订阅和本机信息。相同输入产物一致。校验失败时保留上个可用版本。
+3. **发布。** `release` 分支提供统一的 `go1f-surf.conf` 下载地址，旧配置地址继续提供相同内容。定时构建在每天北京时间 06:17 运行，UTC cron 为 `17 22 * * *`，并支持手动触发。校验后在一次提交中发布配置和模块。GitHub 计划任务可能延后，公开仓库长期无活动也可能暂停。 [GitHub Actions 计划任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 4. **终端刷新。** 通过同一地址重新下载完整配置即可获取广告和 DNS 变更，下载后的文件也可本地导入。客户端自动刷新周期和重新连接后的生效行为以真机实测为准。回滚时使用对应历史发布提交中的配置和所需模块。
 
 仓库、构建和发布全程只读公开素材。个人订阅 URL、账户密钥、真实节点出口验证记录和未脱敏流量日志仅留在设备端，GitHub Actions 也无需持有节点订阅。使用虚构样本测试国家/地区标签、歧义命名和节点删除场景。若最终选择私有仓库，另行验证客户端可直接读取的 HTTPS 发布端点，避免把 GitHub 凭据放进订阅 URL。

@@ -1,0 +1,28 @@
+# 本机、局域网与系统服务 → DIRECT
+#
+# 默认直连模式下这些规则本身是冗余的，保留是为了两件事：
+#   1. 明确记录「哪些地址永不出网」，便于审计；
+#   2. 把 FINAL 改成 PROXY 时，本地和局域网流量仍然不受影响。
+
+# 加密 DNS 端点：用 IP 直接连接，避免解析器自身依赖域名解析。
+IP-CIDR,223.6.6.6/32,no-resolve
+IP-CIDR,1.12.12.12/32,no-resolve
+
+DOMAIN,localhost
+DOMAIN-SUFFIX,local
+DOMAIN,captive.apple.com
+
+IP-CIDR,10.0.0.0/8,no-resolve
+IP-CIDR,100.64.0.0/10,no-resolve
+IP-CIDR,127.0.0.0/8,no-resolve
+IP-CIDR,169.254.0.0/16,no-resolve
+IP-CIDR,172.16.0.0/12,no-resolve
+IP-CIDR,192.168.0.0/16,no-resolve
+IP-CIDR,224.0.0.0/4,no-resolve
+IP-CIDR6,::1/128,no-resolve
+IP-CIDR6,fc00::/7,no-resolve
+IP-CIDR6,fe80::/10,no-resolve
+
+# 校时只放行对应主机的 UDP 123。
+AND,((DOMAIN,time.windows.com),(PROTOCOL,UDP),(DST-PORT,123))
+AND,((DOMAIN,android.pool.ntp.org),(PROTOCOL,UDP),(DST-PORT,123))

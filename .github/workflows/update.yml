@@ -6,7 +6,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '17 0 * * 1'
+    # 每天北京时间 06:17 构建并发布已审核的规则（UTC 22:17，前一天）。
+    - cron: '17 22 * * *'
   workflow_dispatch:
 
 permissions:

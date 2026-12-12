@@ -1,44 +1,171 @@
 #!/usr/bin/env python3
+"""Compose the public Shadowrocket config from the template and rule lists.
+
+Every rule list stays plain text so a daily review can diff it. The builder is
+the only place that knows the order and the policy of a section, and it fails
+closed on malformed rules, duplicates, and rules that contradict each other.
+"""
+import fnmatch
+import ipaddress
 import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+WILDCARD = re.compile(r"[a-z0-9*][a-z0-9.*-]*")
+OPTIONS = {"no-resolve", "extended-matching", "dns-failed", "pre-matching"}
+DOMAIN_KINDS = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD"}
+ADDRESS_KINDS = {"IP-CIDR", "IP-CIDR6"}
+OTHER_KINDS = {"GEOIP", "IP-ASN"}
+POLICIES = {"DIRECT", "PROXY", "REJECT", "REJECT-NO-DROP"}
+
+SECTIONS = (
+    ("exceptions", "EXCEPTION_RULES", "DIRECT", 100),
+    ("ads", "AD_RULES", "REJECT", 500),
+    ("proxy", "PROXY_RULES", "PROXY", 400),
+    ("system", "SYSTEM_RULES", "DIRECT", 100),
+)
 
 
-def read_ad_rules(path, template):
-    protected = []
-    for line in template.partition("{{AD_RULES}}")[0].splitlines():
-        fields = line.split(",")
-        if len(fields) == 3 and fields[0] in {"DOMAIN", "DOMAIN-SUFFIX"}:
-            kind, domain, policy = fields
-            if policy in {"PROXY", "DIRECT"}:
-                protected.append((kind, domain))
+def split_fields(line):
+    """Split a rule line without breaking the parentheses of logical rules."""
+    if not line.startswith(("AND,", "OR,", "NOT,")):
+        return [field.strip() for field in line.split(",")]
+    kind, separator, rest = line.partition(",((")
+    if not separator:
+        raise ValueError("logical rule has no expression")
+    expression = "((" + rest
+    depth = 0
+    for index, character in enumerate(expression):
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth -= 1
+            if depth == 0:
+                if expression[index + 1 :].strip():
+                    raise ValueError("trailing data after logical expression")
+                return [kind.strip().upper(), expression]
+    raise ValueError("unbalanced logical rule")
 
+
+def validate(kind, fields, origin):
+    if kind in {"AND", "OR", "NOT"}:
+        if len(fields) != 2 or not re.fullmatch(
+            r"\(\([A-Z-]+,[^()]+\)(,\([A-Z-]+,[^()]+\))+\)", fields[1]
+        ):
+            raise ValueError(f"{origin}: unsupported logical expression")
+        return
+    value = fields[1]
+    if kind in DOMAIN_KINDS:
+        if len(fields) != 2:
+            raise ValueError(f"{origin}: {kind} takes exactly one value")
+        if kind == "DOMAIN-SUFFIX" or kind == "DOMAIN":
+            if not DOMAIN.fullmatch(value):
+                raise ValueError(f"{origin}: invalid domain {value}")
+        elif not WILDCARD.fullmatch(value) or "*" not in value:
+            raise ValueError(f"{origin}: invalid wildcard {value}")
+    elif kind in ADDRESS_KINDS:
+        try:
+            ipaddress.ip_network(value, strict=False)
+        except ValueError as error:
+            raise ValueError(f"{origin}: invalid network {value}") from error
+        for option in fields[2:]:
+            if option not in OPTIONS:
+                raise ValueError(f"{origin}: unsupported option {option}")
+    elif kind in OTHER_KINDS:
+        if len(fields) != 2 or not value:
+            raise ValueError(f"{origin}: {kind} takes exactly one value")
+    else:
+        raise ValueError(f"{origin}: unsupported rule kind {kind}")
+
+
+def render(fields, policy):
+    """Build the final rule line, inserting the policy before IP options."""
+    kind = fields[0]
+    if kind in ADDRESS_KINDS:
+        return ",".join(fields[:2] + [policy] + fields[2:])
+    return ",".join(fields + [policy])
+
+
+def read_section(path, policy, limit):
     rules = []
-    seen = set()
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        line = line.strip()
+    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        kind, separator, domain = line.partition(",")
-        if kind not in {"DOMAIN", "DOMAIN-SUFFIX"} or not separator or not DOMAIN.fullmatch(domain):
-            raise ValueError(f"Invalid ad rule on line {number}")
-        for protected_kind, protected_domain in protected:
-            if (
-                domain == protected_domain
-                or (kind == "DOMAIN-SUFFIX" and protected_domain.endswith("." + domain))
-                or (protected_kind == "DOMAIN-SUFFIX" and domain.endswith("." + protected_domain))
-            ):
-                raise ValueError(f"Ad rule on line {number} overlaps a protected host")
-        if line not in seen:
-            seen.add(line)
-            rules.append(line)
-    if not 0 < len(rules) <= 500 or len("\n".join(rules).encode("utf-8")) + 1 > 50 * 1024:
-        raise ValueError("Ad list is empty or exceeds 500 rules / 50 KiB")
+        origin = f"{path.name}:{number}"
+        fields = split_fields(line)
+        kind = fields[0].upper()
+        validate(kind, fields, origin)
+        rules.append((render(fields, policy), kind, fields[1]))
+    if not rules:
+        raise ValueError(f"{path.name}: section is empty")
+    if len(rules) > limit:
+        raise ValueError(f"{path.name}: {len(rules)} rules exceed the budget of {limit}")
     return rules
+
+
+def domain_of(kind, value):
+    return (kind, value) if kind in DOMAIN_KINDS else None
+
+
+def reaches(rule, host):
+    """True when a domain rule matches the host."""
+    kind, value = rule
+    if kind == "DOMAIN":
+        return host == value
+    if kind == "DOMAIN-SUFFIX":
+        return host == value or host.endswith("." + value)
+    return fnmatch.fnmatchcase(host, value)
+
+
+def read_all(root):
+    sections = {}
+    for name, _, policy, limit in SECTIONS:
+        sections[name] = read_section(root / f"rules/{name}.list", policy, limit)
+
+    protected = []
+    for name in ("exceptions", "proxy", "system"):
+        for rule, kind, value in sections[name]:
+            domain = domain_of(kind, value)
+            if domain:
+                protected.append((name, rule, domain))
+
+    for rule, kind, value in sections["ads"]:
+        domain = domain_of(kind, value)
+        if kind != "DOMAIN":
+            raise ValueError(f"ad rule must name one exact host, not a domain: {rule}")
+        if domain[1] == "cn" or domain[1].endswith(".cn"):
+            raise ValueError(f"ad rule cannot be reached because .cn is always direct: {rule}")
+        for name, other_rule, other in protected:
+            if domain[1] == other[1]:
+                raise ValueError(f"ad rule {rule} targets a {name} service host {other_rule}")
+
+    # Rules are matched top to bottom. An earlier domain rule that reaches a
+    # later section's host makes that later rule dead, so refuse to build.
+    ordered = [name for name, _, _, _ in SECTIONS]
+    for index, earlier in enumerate(ordered):
+        for later in ordered[index + 1 :]:
+            for rule, kind, value in sections[earlier]:
+                domain = domain_of(kind, value)
+                if not domain:
+                    continue
+                for other_rule, other_kind, other_value in sections[later]:
+                    other = domain_of(other_kind, other_value)
+                    if other and reaches(domain, other[1]):
+                        raise ValueError(
+                            f"{earlier} rule {rule} makes {later} rule {other_rule} unreachable"
+                        )
+
+    everything = {}
+    for name, _, _, _ in SECTIONS:
+        for rule, _, _ in sections[name]:
+            if rule in everything:
+                raise ValueError(f"duplicate rule {rule} in {everything[rule]} and {name}")
+            everything[rule] = name
+    return sections
 
 
 def write_file(path, content):
@@ -55,11 +182,20 @@ def write_file(path, content):
 
 def build_public(root, output):
     template = (root / "config/surf.conf.in").read_text(encoding="utf-8")
-    rules = read_ad_rules(root / "rules/ads.list", template)
-    ad_rules = "\n".join(f"{rule},REJECT" for rule in rules)
+    sections = read_all(root)
+    config = template
+    for name, placeholder, _, _ in SECTIONS:
+        marker = "{{" + placeholder + "}}"
+        if config.count(marker) != 1:
+            raise ValueError(f"template needs exactly one {marker}")
+        config = config.replace(marker, "\n".join(rule for rule, _, _ in sections[name]))
+    if "{{" in config:
+        raise ValueError("template has an unfilled placeholder")
+    if len(config.encode("utf-8")) > 64 * 1024:
+        raise ValueError("config exceeds 64 KiB")
     assets = {
-        "go1f-surf.conf": template.replace("{{AD_RULES}}", ad_rules),
-        "ads.list": "\n".join(rules) + "\n",
+        "go1f-surf.conf": config,
+        "ads.list": "\n".join(rule.rsplit(",REJECT", 1)[0] for rule, _, _ in sections["ads"]) + "\n",
     }
     for module in sorted((root / "modules").glob("splash-*.srmodule")):
         assets[f"modules/{module.name}"] = module.read_text(encoding="utf-8")

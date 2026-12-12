@@ -1,0 +1,80 @@
+{
+  "note": "服务级路由预期。proxy 里的主机必须命中 PROXY；direct 里的主机必须不是 PROXY。新增服务时同时补这里，再跑 python3 -m unittest。",
+  "proxy": {
+    "ChatGPT / OpenAI": [
+      "chatgpt.com", "ab.chatgpt.com", "ws.chatgpt.com", "api.openai.com",
+      "cdn.openai.com", "images.openai.com", "sdmntprjapaneast.oaiusercontent.com",
+      "challenges.cloudflare.com", "cdn.workos.com", "forwarder.workos.com",
+      "chatgpt.livekit.cloud", "openai-api.arkoselabs.com", "api.statsig.com"
+    ],
+    "Google / YouTube": [
+      "www.google.com", "accounts.google.com", "www.google.com.hk", "google.co.jp",
+      "www.googleapis.com", "fonts.gstatic.com", "encrypted-tbn0.gstatic.com",
+      "lh3.googleusercontent.com", "mtalk.google.com", "edgedl.me.gvt1.com",
+      "beacons.gcp.gvt2.com", "www.youtube.com", "i.ytimg.com", "youtu.be"
+    ],
+    "GitHub 与开发工具": [
+      "github.com", "api.github.com", "raw.githubusercontent.com",
+      "release-assets.githubusercontent.com", "github.io", "ghcr.io",
+      "registry.npmjs.org", "pypi.org", "files.pythonhosted.org"
+    ],
+    "其他 AI 服务": [
+      "claude.ai", "api.anthropic.com", "www.perplexity.ai", "huggingface.co",
+      "cdn-lfs.huggingface.co", "x.ai", "usemagpie.ai", "models.dev"
+    ],
+    "社交与资讯": [
+      "x.com", "api.twitter.com", "pbs.twimg.com", "t.me", "web.telegram.org",
+      "www.facebook.com", "scontent.fbcdn.net", "www.instagram.com",
+      "en.wikipedia.org", "upload.wikimedia.org", "www.reddit.com",
+      "discord.com", "cdn.discordapp.com", "medium.com", "www.notion.so"
+    ],
+    "影音": [
+      "www.twitch.tv", "www.netflix.com", "open.spotify.com", "i.scdn.co"
+    ],
+    "新闻": [
+      "www.bbc.com", "www.nytimes.com", "www.bloomberg.com"
+    ],
+    "远程组网与常驻工具": [
+      "controlplane.tailscale.com", "log.tailscale.com", "derp20d.tailscale.com",
+      "backend.raycast.com", "x.raycast-releases.com"
+    ]
+  },
+  "direct": {
+    "微信": [
+      "ilinkai.weixin.qq.com", "up-hl.3g.qq.com", "vweixinf.tc.qq.com",
+      "mmsns.qpic.cn", "cube.weixinbridge.com", "badjs.weixinbridge.com"
+    ],
+    "Apple": [
+      "gateway.icloud.com", "gateway.icloud.com.cn", "cvws.icloud-content.com",
+      "time.apple.com", "apps.apple.com", "music.apple.com", "aod.itunes.apple.com"
+    ],
+    "国内云与对象存储": [
+      "oss-cn-hangzhou.aliyuncs.com", "ap-shanghai.cls.tencentcs.com",
+      "bj.bcebos.com", "httpdns.baidubce.com"
+    ],
+    "支付与银行": [
+      "polypay.paas.cmbchina.com", "aks.jdpay.com", "gw.alipayobjects.com",
+      "m.95516.com"
+    ],
+    "国内 App 与内容": [
+      "frodo.douban.com", "sns-video-v6.xhscdn.com", "www.douyin.com",
+      "www.bilibili.com", "i0.hdslb.com", "www.zhihu.com", "pic1.zhimg.com",
+      "www.taobao.com", "gw.alicdn.com", "www.jd.com", "www.baidu.com",
+      "www.meituan.com", "api.day.app", "www.quyundong.com", "www.xiaopeng.com"
+    ],
+    "国内 AI 与办公": [
+      "api.deepseek.com", "chat.deepseek.com", "www.feishu.cn",
+      "lf-imfile-cn.feishucdn.com", "chat-side.qianwen.com", "www.qianwen.com",
+      "login.dingtalk.com", "www.kuaishou.com", "www.pinduoduo.com"
+    ],
+    "遥测与广告统计": [
+      "log.mmstat.com", "lf3-short.ibytedapm.com", "us.i.posthog.com",
+      "o33249.ingest.us.sentry.io", "static.cloudflareinsights.com"
+    ],
+    "本地与局域网": [
+      "localhost", "printer.local", "captive.apple.com", "router.home.arpa"
+    ]
+  },
+  "local-addresses": ["127.0.0.1", "10.1.2.3", "192.168.1.10", "223.6.6.6", "1.12.12.12"],
+  "unknown-hosts": ["example.com", "example.net", "a.random-unlisted-site.example"]
+}

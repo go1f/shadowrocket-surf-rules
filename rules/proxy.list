@@ -1,0 +1,162 @@
+# 外网关键应用 → PROXY
+#
+# 只列「在直连模式下必须经代理才可用」或「直连明显不可用」的服务。
+# 其余境外站点默认直连，见 tests/test_build.py 的默认直连断言。
+#
+# 约定：
+#   - 每行 KIND,VALUE，构建时补上 ,PROXY
+#   - 同一服务集中放在一个分组，按分组追加，便于每日审计
+#   - 共享的第三方域名（workos、statsig 等）只精确到实际依赖的主机
+#   - 新增条目必须能用日志或上游规则集解释，不凭印象添加
+
+# ── ChatGPT / OpenAI ─────────────────────────────────────────────
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,oaistatsig.com
+DOMAIN-SUFFIX,openaimerge.com
+DOMAIN-SUFFIX,livekit.cloud
+DOMAIN,challenges.cloudflare.com
+DOMAIN,cdn.workos.com
+DOMAIN,forwarder.workos.com
+DOMAIN,frontend-apps-multi-region.workos.com
+DOMAIN,images.workoscdn.com
+DOMAIN,setup.workos.com
+DOMAIN,workos.imgix.net
+DOMAIN,api.statsig.com
+DOMAIN,events.statsigapi.net
+DOMAIN,openai-api.arkoselabs.com
+DOMAIN,client-api.arkoselabs.com
+# 配置里用于区分「国内直连 / 代理」的 DNS 检测域名，必须走代理才能反映真实出口。
+DOMAIN,dns-detect.alicdn.com
+
+# ── Google / YouTube ────────────────────────────────────────────
+# 地区域名用通配覆盖 google.com.hk、google.co.jp 等，个别常用地区再显式列出兜底。
+DOMAIN-WILDCARD,google.*
+DOMAIN-SUFFIX,google.com
+DOMAIN-SUFFIX,google.com.hk
+DOMAIN-SUFFIX,google.co.jp
+DOMAIN-SUFFIX,google.com.tw
+DOMAIN-SUFFIX,googleapis.com
+DOMAIN-SUFFIX,gstatic.com
+DOMAIN-SUFFIX,googleusercontent.com
+DOMAIN-SUFFIX,googlevideo.com
+DOMAIN-SUFFIX,gvt1.com
+DOMAIN-SUFFIX,gvt2.com
+DOMAIN-SUFFIX,gvt3.com
+DOMAIN-SUFFIX,1e100.net
+DOMAIN-SUFFIX,withgoogle.com
+DOMAIN-SUFFIX,ggpht.com
+DOMAIN-SUFFIX,goog
+DOMAIN-SUFFIX,gmail.com
+DOMAIN-SUFFIX,android.com
+DOMAIN-SUFFIX,appspot.com
+DOMAIN-SUFFIX,blogspot.com
+DOMAIN-SUFFIX,firebaseio.com
+DOMAIN-SUFFIX,recaptcha.net
+DOMAIN-SUFFIX,google.dev
+DOMAIN-SUFFIX,youtube.com
+DOMAIN-SUFFIX,youtu.be
+DOMAIN-SUFFIX,ytimg.com
+
+# ── GitHub 与开发工具 ───────────────────────────────────────────
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,githubusercontent.com
+DOMAIN-SUFFIX,githubassets.com
+DOMAIN-SUFFIX,github.io
+DOMAIN-SUFFIX,githubapp.com
+DOMAIN-SUFFIX,github.blog
+DOMAIN-SUFFIX,ghcr.io
+DOMAIN-SUFFIX,gcr.io
+DOMAIN-SUFFIX,quay.io
+DOMAIN-SUFFIX,docker.io
+DOMAIN,registry.npmjs.org
+DOMAIN,pypi.org
+DOMAIN,files.pythonhosted.org
+DOMAIN,proxy.golang.org
+DOMAIN-SUFFIX,crates.io
+
+# ── 其他 AI 服务 ────────────────────────────────────────────────
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,claude.com
+DOMAIN-SUFFIX,perplexity.ai
+DOMAIN-SUFFIX,pplx.ai
+DOMAIN-SUFFIX,huggingface.co
+DOMAIN-SUFFIX,hf.co
+DOMAIN-SUFFIX,x.ai
+DOMAIN-SUFFIX,grok.com
+# 日志实测：本机在用的 AI 工具。
+DOMAIN-SUFFIX,usemagpie.ai
+DOMAIN-SUFFIX,models.dev
+DOMAIN-SUFFIX,tokenprice.cc
+
+# ── 社交与资讯 ──────────────────────────────────────────────────
+DOMAIN-SUFFIX,x.com
+DOMAIN-SUFFIX,twitter.com
+DOMAIN-SUFFIX,twimg.com
+DOMAIN-SUFFIX,t.co
+DOMAIN-SUFFIX,telegram.org
+DOMAIN-SUFFIX,t.me
+DOMAIN-SUFFIX,telegram.me
+DOMAIN-SUFFIX,telegram.dog
+DOMAIN-SUFFIX,tdesktop.com
+DOMAIN-SUFFIX,telegra.ph
+DOMAIN-SUFFIX,facebook.com
+DOMAIN-SUFFIX,fb.com
+DOMAIN-SUFFIX,fbcdn.net
+DOMAIN-SUFFIX,fbsbx.com
+DOMAIN-SUFFIX,messenger.com
+DOMAIN-SUFFIX,instagram.com
+DOMAIN-SUFFIX,cdninstagram.com
+DOMAIN-SUFFIX,whatsapp.com
+DOMAIN-SUFFIX,whatsapp.net
+DOMAIN-SUFFIX,whatsapp.org
+DOMAIN-SUFFIX,threads.net
+DOMAIN-SUFFIX,threads.com
+DOMAIN-SUFFIX,reddit.com
+DOMAIN-SUFFIX,redd.it
+DOMAIN-SUFFIX,redditmedia.com
+DOMAIN-SUFFIX,redditstatic.com
+DOMAIN-SUFFIX,discord.com
+DOMAIN-SUFFIX,discord.gg
+DOMAIN-SUFFIX,discordapp.com
+DOMAIN-SUFFIX,discordapp.net
+DOMAIN-SUFFIX,discord.media
+DOMAIN-SUFFIX,wikipedia.org
+DOMAIN-SUFFIX,wikimedia.org
+DOMAIN-SUFFIX,wikidata.org
+DOMAIN-SUFFIX,wiktionary.org
+DOMAIN-SUFFIX,w.wiki
+DOMAIN-SUFFIX,medium.com
+DOMAIN-SUFFIX,notion.so
+DOMAIN-SUFFIX,notion.site
+DOMAIN-SUFFIX,notionusercontent.com
+
+# ── 影音 ────────────────────────────────────────────────────────
+DOMAIN-SUFFIX,twitch.tv
+DOMAIN-SUFFIX,ttvnw.net
+DOMAIN-SUFFIX,jtvnw.net
+DOMAIN-SUFFIX,netflix.com
+DOMAIN-SUFFIX,nflxvideo.net
+DOMAIN-SUFFIX,nflximg.net
+DOMAIN-SUFFIX,nflxext.com
+DOMAIN-SUFFIX,nflxso.net
+DOMAIN-SUFFIX,spotify.com
+DOMAIN-SUFFIX,scdn.co
+DOMAIN-SUFFIX,spotifycdn.com
+DOMAIN-SUFFIX,spotify.link
+
+# ── 新闻 ────────────────────────────────────────────────────────
+DOMAIN-SUFFIX,bbc.com
+DOMAIN-SUFFIX,bbc.co.uk
+DOMAIN-SUFFIX,bbci.co.uk
+DOMAIN-SUFFIX,nytimes.com
+DOMAIN-SUFFIX,bloomberg.com
+
+# ── 远程组网与常驻工具 ──────────────────────────────────────────
+# Tailscale 控制面和 DERP 中继当前经代理可用；ts.net 仍由 skip-proxy 直接放行。
+DOMAIN-SUFFIX,tailscale.com
+DOMAIN-SUFFIX,raycast.com
+DOMAIN-SUFFIX,raycast-releases.com

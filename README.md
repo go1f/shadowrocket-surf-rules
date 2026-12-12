@@ -1,26 +1,49 @@
 # Shadowrocket Surf Rules
 
-适用于 iOS Shadowrocket 的轻量配置。DNS 使用阿里 DoT 与腾讯 DNSPod DoH 两个端点并行查询，显式备用也仅使用这两个端点。主配置包含 25 条广告域名规则，另有哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐、高德地图开屏增强。
+适用于 iOS Shadowrocket 的轻量配置。**默认直连，只有 `rules/proxy.list` 里的外网关键应用走代理。** DNS 使用阿里 DoT 与腾讯 DNSPod DoH 两个端点并行查询。主配置包含广告域名规则，另有哔哩哔哩、微博、豆瓣、网易云音乐、QQ 音乐、高德地图六个可选开屏增强模块。
+
+## 为什么默认直连
+
+社区主流配置是「国内直连 + 国外代理」，最后一行写 `GEOIP,CN,DIRECT` 和 `FINAL,PROXY`：除了国内 IP，其余全部进节点。Hackl0us/SS-Rule-Snippet、ithtelab/sr-adblock 都是这个结构；Johnshall/Shadowrocket-ADBlock-Rules-Forever 同时提供两种版本，`sr_proxy_banad.conf` 是 `FINAL,proxy`，`sr_direct_banad.conf` 就是 `FINAL,direct`。
+
+本项目原先也是默认代理。设备日志显示这种模式的维护成本落在国内这一侧：国内业务域名只要漏一条规则就会被送进节点，测试期两天里出现的就有微信统计 `badjs.weixinbridge.com`、夸克和通义 `*.qianwen.com`、字节上报 `*.ibytedapm.com`、阿里云盘、`*.mmstat.com`，还有 iCloud 私密中继的 OHTTP 流量（`ohttp-relay*.fastly-edge.com` 两天 1878 次），相当于把已加密的中继再套一层代理。这些都要靠每天补直连规则来收口，而漏掉一条的后果是「某张图慢」「某个页面显示异地内容」，不容易发现。
+
+反过来的风险小得多：直连模式下漏配一个被墙域名，表现为一次打不开，补一条规则就好，而且被墙的服务集中在几十个已知大站。所以默认值改为直连，代理名单按服务分组、可以逐条审计，失败面是「已知的、可枚举的」那一侧。
+
+`GEOIP,CN,DIRECT` 和局域网规则仍然保留在 FINAL 之前，把最后一行改回 `FINAL,PROXY` 就能恢复「境外全走代理」，国内和本地流量不受影响。
+
+## 路由顺序
+
+| 顺序 | 内容 | 动作 |
+| --- | --- | --- |
+| 1 | `.cn`、Google 校时主机 | `DIRECT` |
+| 2 | `rules/ads.list` 生成的广告主机（只允许精确主机名） | `REJECT` |
+| 3 | `rules/proxy.list` 的外网关键应用：ChatGPT、Google/YouTube、GitHub 与开发工具、其他 AI 服务、社交资讯、影音、新闻、Tailscale/Raycast | `PROXY` |
+| 4 | 本机、局域网、加密 DNS 端点 | `DIRECT` |
+| 5 | `GEOIP,CN,DIRECT,no-resolve` | `DIRECT` |
+| 6 | 其余全部 | `DIRECT` |
+
+构建器会拒绝会让后续规则失效的写法：前面的规则不能覆盖后面规则的主机，广告规则不能是域名后缀、不能指向代理服务主机、不能落在 `.cn` 后面，同名规则不能出现在两个文件里。规则超过预算（代理 400 条、广告 500 条、配置 64 KiB）时直接失败。
 
 ## 导入和选节点
 
 1. 在 Shadowrocket 首页打开私人订阅的 `ⓘ → 过滤`，粘贴整行正则（保留两端的 `/`），保存后刷新该订阅。 [私人过滤规则](#私人过滤规则)
 2. 在「配置」粘贴链接或导入下载好的文件，选择「使用配置」，并把「全局路由」设为「配置」。文件内已包含广告规则。 [go1f-surf.conf](https://raw.githubusercontent.com/go1f/shadowrocket-surf-rules/release/go1f-surf.conf)
-3. 在首页选择一个筛选后保留的节点。`PROXY` 使用首页当前节点，ChatGPT 和其他代理流量共用它。若要固定使用当前节点，在全局路由设置中关闭「启用回退」。节点地区以实际出口为准。
+3. 在首页选择一个筛选后保留的节点。`PROXY` 使用首页当前节点，代理名单和 ChatGPT 共用它。若要固定使用当前节点，在全局路由设置中关闭「启用回退」。节点地区以实际出口为准。
 
 如需更新 `GEOIP,CN` 使用的国家库，在 Shadowrocket 打开「设置 → GeoLite2 数据库 → 国家」，粘贴下载链接后点「更新」。默认可用客户端内置库。 [Hackl0us GeoIP2-CN Country.mmdb](https://raw.githubusercontent.com/Hackl0us/GeoIP2-CN/release/Country.mmdb)
 
-常用国内服务和局域网直连，其余流量由 `FINAL,PROXY` 处理。加密 DNS 端点都使用 IP 地址，可以直接建立 TLS 连接。配置关闭系统 DNS 回退，覆盖 Shadowrocket 接管的 DNS 请求。代理服务端解析和 App 自带解析取决于各自的环境。
+加密 DNS 端点都使用 IP 地址，可以直接建立 TLS 连接。配置关闭系统 DNS 回退，覆盖 Shadowrocket 接管的 DNS 请求。`*.local` 和 `*.xiaopeng.*` 使用当前网络的系统解析器。
 
-`*.local` 和 `*.xiaopeng.*` 使用当前网络的系统解析器。
+默认直连意味着这些以前要靠规则兜底的东西不再需要单独维护：微信图片与朋友圈、Apple/iCloud、国内银行与聚合支付、阿里云/腾讯云/百度云、小红书、京东、淘宝、飞书、DeepSeek、迅雷、国内影音与常用 App。名单里只在「必须经代理」时出现条目。
 
-微信图片上传、图片 CDN 和朋友圈视频的已知域名优先直连。直接连接腾讯全球网络 `AS132203` 的流量也可命中直连，匹配时使用连接已有的目标 IP。
+## 代理名单怎么维护
 
-阿里云、腾讯云和百度智能云的公共服务域名按后缀直连，覆盖这些域名下的海外节点。飞书 Rooms 的文件、会议域名和信令直连，两条新增的校时规则仅匹配对应主机的 UDP 123。 [阿里云 OSS 端点](https://help.aliyun.com/en/oss/user-guide/regions-and-endpoints) · [飞书 Rooms 网络清单](https://www.feishu.cn/hc/en-US/articles/921458789503-ensure-feishu-rooms-runs-smoothly-on-the-company-intranet)
+`rules/proxy.list` 是唯一需要日常追加的文件。每条规则必须能用日志或上游规则集解释：
 
-小红书、京东、淘宝、飞书和国内影音服务按业务域名及 CDN 直连。扩大覆盖时参考 NetAPI 的中国市场前 100 样本（2026 年 11 月 20 日页面快照）。NetAPI 以中国地区 Chrome 流量数据和自身热度信号排序。主配置选取可直连的国内服务域名，广告匹配优先于这些直连规则。榜单来源 NetAPI，CC BY 4.0。 [中国市场榜单](https://netapi.com/top-websites/cn/) · [NetAPI](https://netapi.com/) · [飞书网络说明](https://www.feishu.cn/hc/en-US/articles/921458789503-ensure-feishu-rooms-runs-smoothly-on-the-company-intranet)
-
-App Store、Apple Music、iCloud、TestFlight、DeepSeek 网页和 API、迅雷业务域名和常用下载 CDN 均走直连。目标已知的 Apple `17.0.0.0/8` 连接也走直连。局域网设备发现的 mDNS 组播由本地网络处理。 [Apple 网络说明](https://support.apple.com/en-euro/101555) · [DeepSeek API](https://api-docs.deepseek.com/api/responses) · [迅雷域名参考](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Xunlei/Xunlei.list)
+- **从设备日志补。** `python3 scripts/daily_check.py` 会把「现在落到默认直连、但 24 小时内有过连接」的主机列出来，并标出它之前是否走过代理。明显被墙又没在名单里的，按服务分组补进去。
+- **从上游规则集核对。** `tests/upstream-manifest.json` 登记了 blackmatrix7 等上游的 Shadowrocket 规则集，每日检查会报出「上游有、我们没有、并且本机近期访问过」的域名。上游只用来发现缺口，不直接分发内容。
+- **共享第三方域名只精确到实际依赖的主机。** 例如 OpenAI 登录用的 `workos.com`、`challenges.cloudflare.com` 只写实际用到的子域，避免把别的服务一起带进代理。
 
 ## 私人过滤规则
 
@@ -47,16 +70,27 @@ App Store、Apple Music、iCloud、TestFlight、DeepSeek 网页和 API、迅雷�
 
 ## 更新、构建和回滚
 
-- GitHub Actions 在 `main` 更新时、每周一北京时间 08:17，以及手动触发时，验证并发布已审核的规则。稳定地址位于 `release` 分支。相同内容跳过发布，验证失败保留上一版。
+- GitHub Actions 在 `main` 更新时、每天北京时间 06:17，以及手动触发时，验证并发布已审核的规则。稳定地址位于 `release` 分支。相同内容跳过发布，验证失败保留上一版。
 - 通过同一地址重新下载主配置即可获取 DNS 和广告规则的变更。开屏模块按需更新。回滚时从对应的历史发布提交下载配置和所需模块。
 - 本地运行 `python3 scripts/build.py` 生成 `dist/go1f-surf.conf` 和模块。运行 `python3 -m unittest discover -s tests -v` 进行离线测试。
 
 [概要设计](DESIGN.md)记录了调研和验收范围，本文为当前实现的使用说明。
 
+## 每日检查
+
+```sh
+python3 scripts/build.py
+python3 scripts/daily_check.py            # 读 .private 下的设备日志和上游规则集
+python3 scripts/audit_coverage.py         # 国内榜单语料是否被误代理
+python3 -m unittest discover -s tests -v
+```
+
+`daily_check.py` 输出三件事：历史代理主机里哪些现在落到默认直连、哪些主机落到默认直连且近期有连接（代理名单候选）、上游规则集里有而本项目没有的域名。报告写入 `.private/performance/daily-report-*.json`，只在本机保留。
+
 ## 覆盖审计与本机日志
 
-运行 `python3 scripts/build.py` 后，执行 `python3 scripts/audit_coverage.py`，可检查 `tests/chinaz-coverage.json` 中 250 个网站位置的域名策略。语料来自[站长之家综合榜单](https://top.chinaz.com/all/)，于 2026-12-02 采集，包含子域名和国际服务，共 234 个不同主机名。各页面可能有不同的更新时间；该语料用于覆盖检查，流量排名与实际访问性能仍需独立验证。输出保存在 `.private/performance/website-coverage.json`。
+运行 `python3 scripts/audit_coverage.py`，可检查 `tests/chinaz-coverage.json` 中 250 个网站位置的域名策略，确认它们没有被代理名单误伤。语料来自[站长之家综合榜单](https://top.chinaz.com/all/)，于 2026-12-02 采集，包含子域名和国际服务，共 234 个不同主机名。输出保存在 `.private/performance/website-coverage.json`。
 
 本机日志可从 Finder 前往 `~/Library/Group Containers/group.com.liguangming.Shadowrocket/Library/Caches/Logs`，复制整个目录到项目 `.private/Logs`，保留 SQLite 的 `.db-wal` 与 `.db-shm` 文件。执行 `python3 scripts/analyze_logs.py` 会通过 SQLite backup 生成一致性快照，再分析过去 24 小时的去重记录。采集时若 Shadowrocket 正在写入数据库，复制得到的多文件集合可能发生变化，应核对最新时间，必要时重新采集。原始日志与分析报告仅保存在 Git 忽略的本机目录。
 
-`tests/app-services.json` 是暂定的 30 个主流应用业务域名检查清单，`audit_coverage.py` 同时输出 `.private/performance/app-coverage.json`。清单尚未核验为同一统计月份的市场前 30 名；域名命中直连仅证明规则覆盖，应用登录、支付、媒体播放和网络性能需要结合设备日志验证。拼多多、钉钉、快手域名分类参考 blackmatrix7 的相应应用规则，WPS 域名参考其官方帮助文档。
+`tests/app-services.json` 是暂定的 30 个主流应用业务域名检查清单，`audit_coverage.py` 同时输出 `.private/performance/app-coverage.json`。拼多多、钉钉、快手域名分类参考 blackmatrix7 的相应应用规则，WPS 域名参考其官方帮助文档。
