@@ -11,7 +11,8 @@
       "www.google.com", "accounts.google.com", "www.google.com.hk", "google.co.jp",
       "www.googleapis.com", "fonts.gstatic.com", "encrypted-tbn0.gstatic.com",
       "lh3.googleusercontent.com", "mtalk.google.com", "edgedl.me.gvt1.com",
-      "beacons.gcp.gvt2.com", "www.youtube.com", "i.ytimg.com", "youtu.be"
+      "beacons.gcp.gvt2.com", "www.youtube.com", "i.ytimg.com", "youtu.be",
+      "gemini.google", "ep1.adtrafficquality.google"
     ],
     "GitHub 与开发工具": [
       "github.com", "api.github.com", "raw.githubusercontent.com",

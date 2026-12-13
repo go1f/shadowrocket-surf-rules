@@ -49,6 +49,9 @@ DOMAIN-SUFFIX,1e100.net
 DOMAIN-SUFFIX,withgoogle.com
 DOMAIN-SUFFIX,ggpht.com
 DOMAIN-SUFFIX,goog
+# google 自身运营的 .google 顶级域：gemini.google、*.adtrafficquality.google。
+# 2026-12-13 日志里 gemini.google 仍是直连，等于把 Gemini 交给了一条走不通的路径。
+DOMAIN-SUFFIX,google
 DOMAIN-SUFFIX,gmail.com
 DOMAIN-SUFFIX,android.com
 DOMAIN-SUFFIX,appspot.com
