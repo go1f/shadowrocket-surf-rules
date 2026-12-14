@@ -29,6 +29,13 @@ class DailyCheckTests(unittest.TestCase):
         self.assertEqual(available, {})
         self.assertEqual(updated, {})
 
+    def test_log_paths_read_the_synced_mirror_not_stale_copies(self):
+        directories = [daily_check.ROOT / ".private/Logs", Path.home() / "Downloads"]
+        paths = daily_check.log_paths(directories)
+        self.assertTrue(all(".private/Logs" in str(path) or "Downloads" in str(path) for path in paths))
+        self.assertTrue(any(path.name.startswith("proxy-") for path in paths))
+        self.assertTrue(any(path.name.startswith("dns-") for path in paths))
+
     def test_manifest_lists_only_shadowrocket_lists(self):
         manifest = json.loads((ROOT / "tests/upstream-manifest.json").read_text(encoding="utf-8"))
         for service, url in manifest["services"].items():
