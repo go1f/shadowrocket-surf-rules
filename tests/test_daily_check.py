@@ -1,4 +1,5 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,12 +30,21 @@ class DailyCheckTests(unittest.TestCase):
         self.assertEqual(available, {})
         self.assertEqual(updated, {})
 
-    def test_log_paths_read_the_synced_mirror_not_stale_copies(self):
-        directories = [daily_check.ROOT / ".private/Logs", Path.home() / "Downloads"]
-        paths = daily_check.log_paths(directories)
-        self.assertTrue(all(".private/Logs" in str(path) or "Downloads" in str(path) for path in paths))
-        self.assertTrue(any(path.name.startswith("proxy-") for path in paths))
-        self.assertTrue(any(path.name.startswith("dns-") for path in paths))
+    def test_default_log_directories_skip_the_stale_private_root(self):
+        directories = daily_check.default_log_directories()
+        self.assertIn(daily_check.ROOT / ".private/Logs", directories)
+        self.assertNotIn(daily_check.ROOT / ".private", directories)
+        self.assertNotIn(daily_check.ROOT / "tests", directories)
+
+    def test_log_paths_pick_up_both_database_kinds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            logs = Path(directory)
+            (logs / "proxy-2026-01-01-000000.db").write_text("")
+            (logs / "dns-2026-01-01-000000.db").write_text("")
+            (logs / "notes.txt").write_text("")
+            names = [path.name for path in daily_check.log_paths([logs])]
+        self.assertEqual(sorted(names), ["dns-2026-01-01-000000.db", "proxy-2026-01-01-000000.db"])
+        self.assertNotIn("notes.txt", names)
 
     def test_manifest_lists_only_shadowrocket_lists(self):
         manifest = json.loads((ROOT / "tests/upstream-manifest.json").read_text(encoding="utf-8"))

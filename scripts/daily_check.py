@@ -32,6 +32,11 @@ from scripts.router import load, match, policy_for  # noqa: E402
 from scripts.sync_logs import device_state, sync  # noqa: E402
 
 
+def default_log_directories():
+    """Where device logs are read from: the synced mirror and Downloads only."""
+    return [ROOT / ".private/Logs", Path.home() / "Downloads"]
+
+
 def log_paths(directories):
     paths = []
     for directory in directories:
@@ -210,10 +215,7 @@ def main():
     if pulled:
         for row in pulled["failed"]:
             print(f"log sync failed for {row['name']}: {row['error']}", file=sys.stderr)
-    # Only the synced mirror and files the user dropped in Downloads: the
-    # .private root still holds pre-sync copies and tests/ holds fixtures.
-    directories = [ROOT / ".private/Logs", Path.home() / "Downloads"]
-    proxy, dns, errors = read_logs(log_paths(directories), since)
+    proxy, dns, errors = read_logs(log_paths(default_log_directories()), since)
     latest = max((stamp for _, _, stamp in proxy), default=None)
 
     counts = collections.Counter()
