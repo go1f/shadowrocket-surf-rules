@@ -4,8 +4,10 @@
 QUIC is not in the standard library, so this script needs aioquic in a
 throwaway environment:
 
-    python3 -m venv /tmp/doq && /tmp/doq/bin/pip install aioquic
-    /tmp/doq/bin/python scripts/probe_doq.py
+    python3 -m venv .private/doqvenv && .private/doqvenv/bin/pip install aioquic
+    .private/doqvenv/bin/python scripts/probe_doq.py
+
+Use .private/ so macOS tmp cleanup does not wipe the environment.
 
 The config keeps DoQ ahead of DoT/DoH only for endpoints that pass here.
 A draft ALPN (doq-i00/doq-i02) is tried as well because some clients still

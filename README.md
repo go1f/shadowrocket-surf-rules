@@ -113,6 +113,8 @@ python3 -m unittest discover -s tests -v
 
 `sync_logs.py` 直接读 macOS 上的 `~/Library/Group Containers/group.com.liguangming.Shadowrocket/Library/Caches/Logs`。最新记录在 `-wal` 文件里，所以它用 SQLite 的 backup API 做一致性快照，一边写一边读也不会拿到半个事务；快照写成 rollback-journal 模式，之后可以用 `?mode=ro` 直接打开。同时它读取应用偏好，报告当前生效的配置、路由模式、节点、配置的编译时间，以及「设备是否已经用上最新的规则」——比较的是 `rules/` 和 `config/` 的修改时间，不是每次重新生成的 `dist/`。
 
+DoQ 端点用 `scripts/probe_doq.py` 复核，环境放在 `.private/doqvenv`（`python3 -m venv .private/doqvenv && .private/doqvenv/bin/pip install aioquic`），避免被系统清理 `/tmp` 后失效。
+
 `daily_check.py` 输出四件事：历史代理主机里哪些现在落到默认直连、哪些主机落到默认直连且近期有连接（名单候选）、哪些主机被 GFW 清单收录但当前直连（会打不开）、上游规则集里有而本项目没有的域名。报告写入 `.private/performance/daily-report-*.json`，只在本机保留。
 
 ## 覆盖审计与本机日志
