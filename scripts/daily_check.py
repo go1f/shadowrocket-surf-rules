@@ -327,6 +327,10 @@ def main():
         device["logs_source"] = pulled["source"]
 
     actions = []
+    if pulled and pulled.get("unreadable"):
+        actions.append(
+            "读不到设备日志目录（macOS TCC）：给 DeepSeek Harness 开「完全磁盘访问权限」后重启它"
+        )
     if device.get("config_is_current") is False:
         actions.append(
             "设备还在旧配置：打开 Shadowrocket 更新 go1f-surf 配置后重新连接"

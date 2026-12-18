@@ -12,6 +12,7 @@ compiled, so a daily run can tell whether the phone/Mac is behind the build.
 """
 import argparse
 import json
+import os
 import plistlib
 import sqlite3
 import sys
@@ -59,8 +60,23 @@ def sync(device="mac", destination=None):
     destination = Path(destination) if destination else ROOT / ".private" / "Logs"
     destination.mkdir(parents=True, exist_ok=True, mode=0o700)
     source = source_directory(device)
+    try:
+        names = sorted(entry.name for entry in os.scandir(source) if entry.name.endswith(".db"))
+    except PermissionError as error:
+        # macOS TCC: a host app without Full Disk Access sees the directory but
+        # cannot list it. Say so instead of reporting "0 databases synced".
+        return {
+            "device": device,
+            "source": str(source),
+            "destination": str(destination),
+            "synced": [],
+            "failed": [],
+            "unreadable": True,
+            "error": f"cannot read {source}: {error.strerror or error}",
+        }
     synced, failed = [], []
-    for database in sorted(source.glob("*.db")):
+    for name in names:
+        database = source / name
         try:
             snapshot(database, destination / database.name)
         except (OSError, sqlite3.Error) as error:
@@ -73,6 +89,7 @@ def sync(device="mac", destination=None):
         "destination": str(destination),
         "synced": synced,
         "failed": failed,
+        "unreadable": False,
     }
 
 
@@ -119,6 +136,9 @@ def main():
     args = parser.parse_args()
     result = sync(args.device, args.dest)
     result["state"] = device_state(args.device)
+    if result.get("unreadable"):
+        print(f"cannot read device logs: {result['error']}", file=sys.stderr)
+        print("grant Full Disk Access to the host app in System Settings > Privacy & Security", file=sys.stderr)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return

@@ -58,6 +58,26 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(result["failed"], [])
             self.assertTrue((Path(directory) / "project/.private/Logs/proxy.db").exists())
 
+    def test_unreadable_log_directory_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            container = Path(directory) / "container"
+            logs = container / "Library/Caches/Logs"
+            logs.mkdir(parents=True)
+            make_database(logs / "proxy.db")
+            original = sync_logs.CONTAINERS
+            original_root = sync_logs.ROOT
+            sync_logs.CONTAINERS = {"test": container}
+            sync_logs.ROOT = Path(directory) / "project"
+            logs.chmod(0o000)
+            try:
+                result = sync_logs.sync("test")
+            finally:
+                logs.chmod(0o755)
+                sync_logs.CONTAINERS = original
+                sync_logs.ROOT = original_root
+            self.assertTrue(result.get("unreadable"))
+            self.assertIn("cannot read", result.get("error", ""))
+
     def test_missing_container_is_reported(self):
         with self.assertRaises(SystemExit):
             sync_logs.source_directory("does-not-exist")
