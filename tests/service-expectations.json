@@ -4,8 +4,10 @@
     "ChatGPT / OpenAI": [
       "chatgpt.com", "ab.chatgpt.com", "ws.chatgpt.com", "api.openai.com",
       "cdn.openai.com", "images.openai.com", "sdmntprjapaneast.oaiusercontent.com",
-      "challenges.cloudflare.com", "cdn.workos.com", "forwarder.workos.com",
-      "chatgpt.livekit.cloud", "openai-api.arkoselabs.com", "api.statsig.com"
+      "challenges.cloudflare.com", "brunhild.challenges.cloudflare.com",
+      "cdn.workos.com", "forwarder.workos.com",
+      "chatgpt.livekit.cloud", "openai-api.arkoselabs.com", "api.statsig.com",
+      "events.launchdarkly.com", "app.launchdarkly.com"
     ],
     "Google / YouTube": [
       "www.google.com", "accounts.google.com", "www.google.com.hk", "google.co.jp",
@@ -24,7 +26,8 @@
       "cdn-lfs.huggingface.co", "x.ai", "usemagpie.ai", "models.dev"
     ],
     "社交与资讯": [
-      "x.com", "api.twitter.com", "pbs.twimg.com", "t.me", "web.telegram.org",
+      "x.com", "api.twitter.com", "pbs.twimg.com", "static.ads-twitter.com",
+      "t.me", "web.telegram.org", "cdn5.telesco.pe",
       "www.facebook.com", "scontent.fbcdn.net", "www.instagram.com",
       "en.wikipedia.org", "upload.wikimedia.org", "www.reddit.com",
       "discord.com", "cdn.discordapp.com", "medium.com", "www.notion.so"
@@ -48,8 +51,10 @@
     "按 GFW 列表核对": [
       "apis.naver.com", "auth.deezer.com", "pipe.deezer.com",
       "cdn.ampproject.org", "secure.gravatar.com", "linux.do",
-      "www.v2ex.com", "wiki.metacubex.one", "www.bing.com"
+      "www.v2ex.com", "wiki.metacubex.one", "www.bing.com",
+      "cdn.jsdelivr.net", "use.typekit.net"
     ],
+    "证书状态查询": ["ocsp.digicert.com"],
     "远程组网与常驻工具": [
       "controlplane.tailscale.com", "log.tailscale.com", "derp20d.tailscale.com",
       "backend.raycast.com", "x.raycast-releases.com"

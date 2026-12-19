@@ -17,7 +17,9 @@ DOMAIN-SUFFIX,oaiusercontent.com
 DOMAIN-SUFFIX,oaistatsig.com
 DOMAIN-SUFFIX,openaimerge.com
 DOMAIN-SUFFIX,livekit.cloud
-DOMAIN,challenges.cloudflare.com
+# Cloudflare Turnstile 的 brunhild/hagen 子域是浏览器验证所需：2026-12-19 日志里
+# brunhild.challenges.cloudflare.com 13 次落在默认直连且 TLS 被重置；DOMAIN 只覆盖 apex。
+DOMAIN-SUFFIX,challenges.cloudflare.com
 DOMAIN,cdn.workos.com
 DOMAIN,forwarder.workos.com
 DOMAIN,frontend-apps-multi-region.workos.com
@@ -28,6 +30,10 @@ DOMAIN,api.statsig.com
 DOMAIN,events.statsigapi.net
 DOMAIN,openai-api.arkoselabs.com
 DOMAIN,client-api.arkoselabs.com
+# 2026-12-19 日志：OpenAI 上游清单的 launchdarkly.com 有 36 次连接（events/app）。
+# LaunchDarkly 官方「中国/巴基斯坦」文档说明持久连接不稳定；只加实测主机。
+DOMAIN,events.launchdarkly.com
+DOMAIN,app.launchdarkly.com
 # 配置里用于区分「国内直连 / 代理」的 DNS 检测域名，必须走代理才能反映真实出口。
 DOMAIN,dns-detect.alicdn.com
 
@@ -100,12 +106,16 @@ DOMAIN-SUFFIX,x.com
 DOMAIN-SUFFIX,twitter.com
 DOMAIN-SUFFIX,twimg.com
 DOMAIN-SUFFIX,t.co
+# 2026-12-19 gfw.txt 命中：static.ads-twitter.com 1 次直连。
+DOMAIN-SUFFIX,ads-twitter.com
 DOMAIN-SUFFIX,telegram.org
 DOMAIN-SUFFIX,t.me
 DOMAIN-SUFFIX,telegram.me
 DOMAIN-SUFFIX,telegram.dog
 DOMAIN-SUFFIX,tdesktop.com
 DOMAIN-SUFFIX,telegra.ph
+# 2026-12-19 gfw.txt 命中：cdn5.telesco.pe 1 次直连。
+DOMAIN-SUFFIX,telesco.pe
 DOMAIN-SUFFIX,facebook.com
 DOMAIN-SUFFIX,fb.com
 DOMAIN-SUFFIX,fbcdn.net
@@ -177,6 +187,14 @@ DOMAIN-SUFFIX,blogger.com
 DOMAIN-SUFFIX,v2ex.com
 DOMAIN-SUFFIX,metacubex.one
 DOMAIN,www.bing.com
+# 2026-12-19 gfw.txt 命中：cdn.jsdelivr.net 16 次、use.typekit.net 2 次直连。
+DOMAIN-SUFFIX,jsdelivr.net
+DOMAIN-SUFFIX,use.typekit.net
+
+# ── 证书状态查询 ────────────────────────────────────────────────
+# 2026-12-19 日志：com.apple.trustd 直连 ocsp.digicert.com 106 次且 TLS 被重置；
+# 阿里云公告称 DigiCert 在大陆的 OCSP/CRL 服务于 2026-04-23 起不可用。只加这条。
+DOMAIN,ocsp.digicert.com
 
 # ── 购物与比价 ──────────────────────────────────────────────────
 # 2026-12-12 日志实测：eBay（apisd/mobifts/mobiletelemetry/i.ebayimg/autosug.ebaystatic）
