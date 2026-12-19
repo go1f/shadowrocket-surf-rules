@@ -58,6 +58,11 @@
     "远程组网与常驻工具": [
       "controlplane.tailscale.com", "log.tailscale.com", "derp20d.tailscale.com",
       "backend.raycast.com", "x.raycast-releases.com"
+    ],
+    "Cloudflare 网站与控制台": [
+      "cloudflare.com", "www.cloudflare.com", "developers.cloudflare.com",
+      "dash.cloudflare.com", "platform.dash.cloudflare.com", "ot.www.cloudflare.com",
+      "sparrow.cloudflare.com", "cdnjs.cloudflare.com"
     ]
   },
   "direct": {

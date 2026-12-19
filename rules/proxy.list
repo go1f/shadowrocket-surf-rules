@@ -17,9 +17,6 @@ DOMAIN-SUFFIX,oaiusercontent.com
 DOMAIN-SUFFIX,oaistatsig.com
 DOMAIN-SUFFIX,openaimerge.com
 DOMAIN-SUFFIX,livekit.cloud
-# Cloudflare Turnstile 的 brunhild/hagen 子域是浏览器验证所需：2026-12-19 日志里
-# brunhild.challenges.cloudflare.com 13 次落在默认直连且 TLS 被重置；DOMAIN 只覆盖 apex。
-DOMAIN-SUFFIX,challenges.cloudflare.com
 DOMAIN,cdn.workos.com
 DOMAIN,forwarder.workos.com
 DOMAIN,frontend-apps-multi-region.workos.com
@@ -237,3 +234,8 @@ DOMAIN-SUFFIX,linux.do
 DOMAIN-SUFFIX,tailscale.com
 DOMAIN-SUFFIX,raycast.com
 DOMAIN-SUFFIX,raycast-releases.com
+
+# ── Cloudflare ──────────────────────────────────────────────────
+# 2026-12-19 用户反馈 Cloudflare 网站慢；日志确认 www/developers/dash 等全走 FINAL,DIRECT。
+# 按用户要求 cloudflare.com 整域走代理，覆盖 challenges 等子域。
+DOMAIN-SUFFIX,cloudflare.com
