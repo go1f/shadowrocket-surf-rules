@@ -7,7 +7,7 @@
       "challenges.cloudflare.com", "brunhild.challenges.cloudflare.com",
       "cdn.workos.com", "forwarder.workos.com",
       "chatgpt.livekit.cloud", "openai-api.arkoselabs.com", "api.statsig.com",
-      "events.launchdarkly.com", "app.launchdarkly.com"
+      "events.launchdarkly.com", "app.launchdarkly.com", "launchdarkly.com"
     ],
     "Google / YouTube": [
       "www.google.com", "accounts.google.com", "www.google.com.hk", "google.co.jp",
@@ -23,12 +23,13 @@
     ],
     "其他 AI 服务": [
       "claude.ai", "api.anthropic.com", "www.perplexity.ai", "huggingface.co",
-      "cdn-lfs.huggingface.co", "x.ai", "usemagpie.ai", "models.dev"
+      "cdn-lfs.huggingface.co", "x.ai", "usemagpie.ai", "models.dev",
+      "agent-gateway.livekit.cloud"
     ],
     "社交与资讯": [
       "x.com", "api.twitter.com", "pbs.twimg.com", "static.ads-twitter.com",
       "t.me", "web.telegram.org", "cdn5.telesco.pe",
-      "www.facebook.com", "scontent.fbcdn.net", "www.instagram.com",
+      "www.facebook.com", "connect.facebook.net", "scontent.fbcdn.net", "www.instagram.com",
       "en.wikipedia.org", "upload.wikimedia.org", "www.reddit.com",
       "discord.com", "cdn.discordapp.com", "medium.com", "www.notion.so"
     ],
@@ -62,7 +63,8 @@
     "Cloudflare 网站与控制台": [
       "cloudflare.com", "www.cloudflare.com", "developers.cloudflare.com",
       "dash.cloudflare.com", "platform.dash.cloudflare.com", "ot.www.cloudflare.com",
-      "sparrow.cloudflare.com", "cdnjs.cloudflare.com"
+      "sparrow.cloudflare.com", "cdnjs.cloudflare.com", "api.cloudflare.com",
+      "universal-nav-registry-production.cfapi.workers.dev"
     ]
   },
   "direct": {
@@ -91,7 +93,8 @@
     "国内 AI 与办公": [
       "api.deepseek.com", "chat.deepseek.com", "www.feishu.cn",
       "lf-imfile-cn.feishucdn.com", "chat-side.qianwen.com", "www.qianwen.com",
-      "login.dingtalk.com", "www.kuaishou.com", "www.pinduoduo.com"
+      "login.dingtalk.com", "www.kuaishou.com", "www.pinduoduo.com",
+      "api.agnes-ai.cn", "index-translate.bilibili.com", "maas-api.unisound.com"
     ],
     "遥测与广告统计": [
       "log.mmstat.com", "lf3-short.ibytedapm.com", "us.i.posthog.com",
@@ -107,7 +110,7 @@
     "其他境外服务（当地直连可用）": [
       "www.windy.com", "www.speedtest.net", "store.steampowered.com",
       "www.ikea.com.hk", "www.bose.com", "www.fing.com",
-      "www.microsoft.com", "www.apple.com"
+      "www.microsoft.com", "www.apple.com", "console.nace.ai"
     ],
     "本地与局域网": [
       "localhost", "printer.local", "captive.apple.com", "router.home.arpa"
