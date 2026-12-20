@@ -35,6 +35,11 @@
 
 ## 导入和选节点
 
+两种配置从同一套规则构建，分别选择一个导入：
+
+- [兜底直连（原地址）](https://raw.githubusercontent.com/go1f/shadowrocket-surf-rules/release/go1f-surf.conf)：未匹配规则的流量直连。
+- [兜底代理](https://raw.githubusercontent.com/go1f/shadowrocket-surf-rules/release/go1f-surf-proxy.conf)：未匹配规则的流量走当前节点；香港银行、交通及票务等已列出的本地服务保留直连。国内域名未必都能命中直连规则，使用时请留意。
+
 1. 在 Shadowrocket 首页打开私人订阅的 `ⓘ → 过滤`，粘贴整行正则（保留两端的 `/`），保存后刷新该订阅。 [私人过滤规则](#私人过滤规则)
 2. 在「配置」粘贴链接或导入下载好的文件，选择「使用配置」，并把「全局路由」设为「配置」。文件内已包含广告规则。 [go1f-surf.conf](https://raw.githubusercontent.com/go1f/shadowrocket-surf-rules/release/go1f-surf.conf)
 3. 在首页选择一个筛选后保留的节点。`PROXY` 使用首页当前节点，代理名单和 ChatGPT 共用它。若要固定使用当前节点，在全局路由设置中关闭「启用回退」。节点地区以实际出口为准。

@@ -193,8 +193,32 @@ def build_public(root, output):
         raise ValueError("template has an unfilled placeholder")
     if len(config.encode("utf-8")) > 64 * 1024:
         raise ValueError("config exceeds 64 KiB")
+    fallback_direct = read_section(root / "rules/proxy-fallback-direct.list", "DIRECT", 100)
+    proxy_config = config.replace(
+        "# 5 国内 IP 兜底。",
+        "# 兜底代理版：香港本地服务直连。\n"
+        + "\n".join(rule for rule, _, _ in fallback_direct)
+        + "\n\n# 5 国内 IP 兜底。",
+        1,
+    )
+    if proxy_config == config or proxy_config.count("\nFINAL,DIRECT\n") != 1:
+        raise ValueError("cannot generate proxy fallback configuration")
+    proxy_config = proxy_config.replace("\nFINAL,DIRECT\n", "\nFINAL,PROXY\n", 1)
+    proxy_config = proxy_config.replace("# 6 其余全部直连", "# 6 其余全部代理", 1)
+    proxy_config = proxy_config.replace(
+        "# 默认策略是「直连」：只有 rules/proxy.list 里的外网关键应用走代理。",
+        "# 兜底策略是「代理」：未命中前面规则的流量走当前节点。", 1
+    )
+    proxy_config = proxy_config.replace(
+        "# 想临时改成「境外全走代理」，把文件末尾的 FINAL,DIRECT 改成 FINAL,PROXY，\n"
+        "# 前面的 GEOIP,CN,DIRECT 和局域网规则会继续保护国内与本地流量。\n", "", 1
+    )
+    proxy_config = proxy_config.replace("5 国内 IP 兜底  6 其余全部直连", "5 国内 IP 兜底  6 其余全部代理", 1)
+    if len(proxy_config.encode("utf-8")) > 64 * 1024:
+        raise ValueError("proxy fallback config exceeds 64 KiB")
     assets = {
         "go1f-surf.conf": config,
+        "go1f-surf-proxy.conf": proxy_config,
         "ads.list": "\n".join(rule.rsplit(",REJECT", 1)[0] for rule, _, _ in sections["ads"]) + "\n",
     }
     for module in sorted((root / "modules").glob("splash-*.srmodule")):

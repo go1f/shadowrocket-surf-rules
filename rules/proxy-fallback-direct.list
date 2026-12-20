@@ -1,0 +1,17 @@
+# 兜底代理版专用：香港银行、交通、票务及本地服务保持直连。
+DOMAIN-SUFFIX,hsbc.com.hk
+DOMAIN-SUFFIX,hsbc.com
+DOMAIN-SUFFIX,zabank.com.hk
+DOMAIN-SUFFIX,za.group
+DOMAIN-SUFFIX,octopus.com.hk
+DOMAIN-SUFFIX,octopuscards.com
+DOMAIN-SUFFIX,cityline.com
+DOMAIN-SUFFIX,clubsim.com.hk
+DOMAIN-SUFFIX,hkcsl.com
+DOMAIN-SUFFIX,urbtix.hk
+DOMAIN-SUFFIX,uutix.com
+DOMAIN-SUFFIX,mcdonalds.com.hk
+DOMAIN-SUFFIX,hotlink.com.my
+DOMAIN-SUFFIX,openrice.com
+DOMAIN-SUFFIX,hktvmall.com
+DOMAIN-SUFFIX,klook.com

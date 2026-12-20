@@ -49,6 +49,21 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(policy_for(self.rules, host), "DIRECT")
 
+    def test_proxy_fallback_keeps_explicit_rules_and_hong_kong_direct(self):
+        proxy_config = (self.output / "go1f-surf-proxy.conf").read_text(encoding="utf-8")
+        rules = load(proxy_config)
+        self.assertEqual(rules[-1][2], "PROXY")
+        self.assertEqual(policy_for(rules, "example.com"), "PROXY")
+        self.assertEqual(policy_for(rules, "api.openai.com"), "PROXY")
+        self.assertEqual(policy_for(rules, "ad.doubleclick.net"), "REJECT")
+        self.assertEqual(policy_for(rules, "example.cn"), "DIRECT")
+        for host in self.expectations["direct"]["香港本地服务（必须直连，依赖香港出口 IP）"]:
+            with self.subTest(host=host):
+                self.assertEqual(policy_for(rules, host), "DIRECT")
+        for address in self.expectations["local-addresses"]:
+            with self.subTest(address=address):
+                self.assertEqual(policy_for_address(rules, address), "DIRECT")
+
     def test_documented_services_keep_their_policy(self):
         for host in self.expectations["local-addresses"]:
             with self.subTest(address=host):
